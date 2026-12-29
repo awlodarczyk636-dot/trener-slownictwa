@@ -1,613 +1,540 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vocabulary Tutor</title>
-  <style>
-    :root {
-      --bg: #f6f7fb;
-      --card: #ffffff;
-      --ink: #172033;
-      --muted: #5c687d;
-      --line: #dce2ec;
-      --accent: #1d4ed8;
-      --accent-ink: #ffffff;
-      --ok-bg: #ecfdf5;
-      --ok-ink: #065f46;
-      --warn-bg: #fffbeb;
-      --warn-ink: #92400e;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-    }
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand { font-weight: 700; font-size: 1.05rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    main { max-width: 960px; margin: 20px auto; padding: 0 16px 48px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      font: inherit;
-      background: #fff;
-      color: var(--ink);
-    }
-    button {
-      padding: 9px 14px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fff;
-      color: var(--ink);
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-    button.small { padding: 5px 10px; font-size: 0.85rem; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    .banner { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.92rem; }
-    .banner.warn { background: var(--warn-bg); color: var(--warn-ink); }
-    .banner.ok { background: var(--ok-bg); color: var(--ok-ink); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .tabs button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .word-chip { margin: 0 6px 6px 0; }
-    .word-chip.selected { outline: 2px solid var(--accent); }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; font-size: 0.9rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trener słownictwa</title>
+<meta name="claude:search" content="Trener słownictwa: strona do nauki słówek dla wielu nauczycieli i klas. Nauczyciel wkleja listy słów, zakłada klasy i widzi wyniki swoich uczniów. Uczeń wchodzi kodem klasy, własnym nickiem i PIN-em i ćwiczy fiszki, wybór, pisanie, luki i zdania. Vocabulary trainer, flashcards.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17132b);--ink:light-dark(#211a44,#f3f0ff);--dim:light-dark(#5f5980,#b5aed6);--line:light-dark(#d9d5ea,#3d3660);--soft:light-dark(#f1eefb,#241e40);--band:light-dark(#ff6b4a,#c9452a);--bandink:light-dark(#211a44,#fff);--main:light-dark(#3f2bb8,#a99bff);--mainink:light-dark(#fff,#17132b);--sun:#ffd23f;--ok:light-dark(#0c6b45,#6fe0ae);--okbg:light-dark(#d9f5e7,#143a2c);--bad:light-dark(#a81f2d,#ff9ba3);--badbg:light-dark(#ffe1e1,#4a1c28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5.5vw,52px);line-height:1.05;font-weight:700;letter-spacing:-.02em}h2{font-size:26px;line-height:1.15}h3{font-size:18px;line-height:1.3}
+a{color:var(--main)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:9px 18px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;cursor:pointer}
+button:hover{border-color:var(--main)}button:disabled{opacity:.55;cursor:default}
+button.main{background:var(--main);border-color:var(--main);color:var(--mainink)}
+button.link{border:0;background:none;padding:6px 4px;color:var(--main);text-decoration:underline;text-underline-offset:3px}
+button.danger{color:var(--bad)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{line-height:1.6;resize:vertical}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--main);flex:none;margin:0}
+label>span,.lab{display:block;font-weight:500;margin-bottom:5px}
+.dim{color:var(--dim)}.small{font-size:14px}
+.band{background:var(--band);color:var(--bandink)}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(4vw,16px)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-block:12px}
+.bar b{font-size:18px;margin-right:auto}
+.bar button{background:none;border-color:currentColor}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:16px}
+main{padding-block:28px 72px}
+.msg{padding:11px 14px;border-radius:10px;background:var(--badbg);color:var(--bad);font-weight:500}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+table{width:100%;border-collapse:collapse}th{font-weight:500;color:var(--dim);font-size:14px;text-align:left}
+th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}td.n,th.n{text-align:right;padding-right:24px;font-variant-numeric:tabular-nums}
+.meter{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--main)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* wejście */
+.hero{min-height:100vh;display:grid;align-items:center;padding-block:32px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,6vw,88px);align-items:center;width:100%}
+.hero p.lead{font-size:18px;max-width:34ch;margin-top:14px}
+.deck{position:relative;height:270px;margin-top:34px;max-width:430px}
+.deck div{position:absolute;width:250px;height:160px;border-radius:14px;background:#fff;color:#211a44;display:grid;place-content:center;text-align:center;font-size:27px;font-weight:700;box-shadow:0 5px 0 #211a4433}
+.deck div small{font-size:15px;font-weight:400}
+.deck div:nth-child(1){transform:rotate(-9deg);left:0;top:58px;background:#cfe4ff}.deck div:nth-child(2){transform:rotate(7deg);left:150px;top:88px;background:var(--sun)}.deck div:nth-child(3){transform:rotate(-2deg);left:76px;top:14px}
+.door{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(20px,3vw,34px)}
+.door form{display:grid;gap:14px}
+.door input.big{font-size:24px;font-weight:600;letter-spacing:.02em}
+.door input.big::placeholder{color:var(--dim);opacity:.6;font-weight:400}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:22px}
+.door .seg button{border:0;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--sun);color:#211a44}
+@media(max-width:800px){.hero{align-items:start;padding-block:22px}.hero .wrap{grid-template-columns:minmax(0,1fr)}.door{order:-1}.deck{display:none}}
+
+/* uczeń */
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+button.set{display:grid;gap:12px;text-align:left;padding:18px;font-weight:400;border-radius:14px;align-content:space-between;min-height:148px}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.modes button{text-align:left;padding:16px;border-radius:14px;font-weight:400;display:grid;gap:2px;align-content:start}
+.modes b{font-size:18px}.modes button:first-child{background:var(--main);border-color:var(--main);color:var(--mainink)}.modes button:first-child .dim{color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.play{max-width:640px;margin:0 auto;display:grid;gap:18px}
+.card{background:var(--sun);color:#211a44;border-radius:20px;min-height:240px;padding:28px 22px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;border:0;width:100%;font-weight:400}
+.card strong{font-size:clamp(28px,6vw,42px);line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+.card.back{background:#cfe4ff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts{display:grid;gap:10px}.opts button{text-align:left;font-weight:500;padding:13px 16px;min-height:52px}
+.opts .good{background:var(--okbg);border-color:var(--ok);color:var(--ok);opacity:1}.opts .wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad);opacity:1}
+.lv{display:inline-flex;gap:3px;vertical-align:middle}.lv i{width:9px;height:9px;border-radius:50%;background:var(--line)}.lv i.on{background:var(--main)}
+
+/* nauczyciel */
+.invite{background:var(--sun);color:#211a44;border-radius:18px;padding:20px 24px;display:grid;gap:6px}.invite strong{font-size:clamp(34px,7vw,56px);line-height:1.1;overflow-wrap:anywhere}.invite button{background:#211a44;color:#fff;border-color:#211a44}.invite #link{overflow-wrap:anywhere}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:24px}
+.tabs button{border:0;border-radius:0;border-bottom:4px solid transparent;margin-bottom:-2px;padding-inline:12px;background:none}
+.tabs button[aria-pressed=true]{border-color:var(--band)}
+.items>button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 4px;text-align:left;font-weight:400}
+.items>button:hover{background:var(--soft)}.items b{font-size:18px;font-weight:600}
+.code{font-weight:700;letter-spacing:.05em;white-space:nowrap}
+.edit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:44px}
+.box{background:var(--soft);border-radius:14px;padding:18px}
+@media(max-width:800px){.edit{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){table.st thead{display:none}table.st tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;padding:14px 0;border-bottom:1px solid var(--line)}table.st td{border:0;padding:2px 0;text-align:left}table.st td:first-child,table.st td.full{grid-column:1/-1}table.st td[data-l]::before{content:attr(data-l) ": ";color:var(--dim)}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="row">
-      <span class="brand">Vocabulary Tutor</span>
-      <span id="sync-status" class="muted">Tryb lokalny</span>
-      <span class="muted">Kolejka: <strong id="queue-count">0</strong></span>
-    </div>
-    <div class="row">
-      <button type="button" class="small" id="btn-open-endpoint">Backend</button>
-      <button type="button" class="small" id="btn-open-teacher">Panel nauczyciela</button>
-      <button type="button" class="small" id="btn-logout" hidden>Wyloguj</button>
-    </div>
-  </header>
+<div id="app"></div>
+<script>
+/* Adres Twojego Google Apps Script (kończy się na /exec) */
+const ADRES = 'https://script.google.com/macros/s/AKfycbyMT06ZV1Glnt1ri_9u14XWc94LO5fKVdtTB2tqUcy2zwo179_Ea89saRQ9nZtF_6kr/exec';
+</script>
+<script>
+{
+/* ---------- podstawy ---------- */
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+class Raw { constructor(s) { this.s = s; } }
+const val = v => v instanceof Raw ? v.s : Array.isArray(v) ? v.map(val).join('') : v === false || v == null ? '' : esc(v);
+const h = (t, ...v) => new Raw(t.reduce((a, s, i) => a + val(v[i - 1]) + s));
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('ts3_' + k)); } catch { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem('ts3_' + k) : localStorage.setItem('ts3_' + k, JSON.stringify(v)); } catch {} }
+};
+const LANGS = { 'en-GB': 'angielski', 'de-DE': 'niemiecki', 'es-ES': 'hiszpański', 'fr-FR': 'francuski', 'it-IT': 'włoski' };
+const plural = (n, a, b, c) => n + ' ' + (n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c);
+const slowek = n => plural(n, 'słówko', 'słówka', 'słówek');
+const when = t => { if (!t) return 'jeszcze nie ćwiczył(a)'; const d = new Date(t), x = new Date(); x.setHours(0,0,0,0); const n = Math.ceil((x - d) / 864e5); return n <= 0 ? 'dziś' : n === 1 ? 'wczoraj' : d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const key = w => w.trim().toLowerCase();
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
-  <main>
-    <div id="storage-banner" class="banner warn" hidden></div>
-    <div id="global-notice" class="banner warn" hidden></div>
+/* ---------- połączenie z serwerem ---------- */
+const SAFE = ['panel', 'klasa', 'uczen', 'lista', 'start', 'zapisz', 'zdanie', 'logowanieU', 'logowanieN'];
+async function api(a, d = {}, token) {
+  for (let i = 0; ; i++) {
+    let r = null;
+    try {
+      if (window.DEMO) r = await window.DEMO({ a, token, ...d });
+      else r = await (await fetch(ADRES, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a, token, ...d }) })).json();
+    } catch {}
+    if (r && r.ok) return r;
+    const busy = !r || r.kod === 'ZAJETY';
+    if (busy && i < 3 && (SAFE.includes(a) || r)) { await wait(700 * 2 ** i + Math.random() * 900); continue; }
+    const e = new Error(r ? (r.blad || 'Serwer nie jest jeszcze zaktualizowany do nowej wersji.') : 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.');
+    e.kod = r ? r.kod || '' : 'SIEC';
+    throw e;
+  }
+}
 
-    <section id="panel-endpoint" class="card" hidden>
-      <h3>Adres Google Apps Script (Web App)</h3>
-      <div class="row">
-        <input type="url" id="endpoint-url-input" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:260px;" />
-        <button type="button" class="primary" id="btn-save-endpoint">Zapisz</button>
-        <button type="button" id="btn-flush-queue">Wyślij kolejkę</button>
-        <button type="button" id="btn-close-endpoint">Zamknij</button>
+/* ---------- stan ---------- */
+let S = { view: 'door', who: 'u' };       // ekran
+let T = null;                             // nauczyciel
+let U = null;                             // uczeń
+let R = null;                             // runda ćwiczeń
+let note = null;
+const tokT = () => T && T.token;
+
+function say(text, ok) { note = text ? { text, ok } : null; }
+const noteHtml = () => note ? h`<p class="msg ${note.ok ? 'ok' : ''}" role="status">${note.text}</p>` : '';
+function draw(focus) {
+  document.title = 'Trener słownictwa';
+  app.innerHTML = val((VIEWS[S.view] || VIEWS.door)());
+  if (focus && $(focus)) $(focus).focus();
+}
+function go(view, extra = {}) { S = { ...extra, view }; say(null); draw(); scrollTo(0, 0); }
+
+// wykonaj polecenie z blokadą przycisku i pokazaniem błędu
+async function run(btn, f) {
+  const old = btn && btn.innerHTML;
+  if (btn) { btn.disabled = true; btn.textContent = 'Chwilka…'; }
+  try { await f(); }
+  catch (e) {
+    if (!e.kod && !(e instanceof Error)) throw e;
+    if (e.kod === 'SESJA') { logout(); S = { view: 'door', who: S.who || (T ? 'n' : 'u') }; say(e.message); draw(); return; }
+    if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = old; }
+    const box = $('err');
+    if (box) { box.textContent = e.message; box.hidden = false; box.scrollIntoView({ block: 'nearest' }); }
+    else { say(e.message); draw(); }
+  }
+}
+const err = h`<p class="msg" id="err" role="alert" hidden></p>`;
+function logout() { T = U = R = null; store.set('uczen', null); try { sessionStorage.removeItem('ts3_n'); } catch {} }
+
+/* ---------- ekrany ---------- */
+const top_ = (name, extra) => h`<div class="band"><div class="wrap bar"><b>Trener słownictwa</b><span>${name}</span>${extra || ''}<button data-a="logout">Wyloguj</button></div></div>`;
+const VIEWS = {
+  door() {
+    const u = S.who !== 'n', reg = S.reg;
+    return h`<div class="band hero"><div class="wrap">
+      <div><h1>Trener słownictwa</h1><p class="lead">Słówka od Twojego nauczyciela, powtórki wtedy, gdy zaczynasz je zapominać.</p>
+      <div class="deck" aria-hidden="true"><div>pies<small>kto to?</small></div><div>reliable<small>niezawodny</small></div><div>to achieve<small>osiągnąć</small></div></div></div>
+      <div class="door">
+        <div class="seg"><button data-a="who" data-v="u" aria-pressed="${u}">Jestem uczniem</button><button data-a="who" data-v="n" aria-pressed="${!u}">Jestem nauczycielem</button></div>
+        ${u && S.join ? h`<form data-f="join"><h2>Pierwszy raz tutaj?</h2>
+          <p>W klasie <b>${S.join.klasa}</b> nie ma jeszcze nicku <b>${S.join.nick}</b>. Jeśli to Ty, załóż go z PIN-em <b>${S.join.pin}</b> i zapamiętaj oba.</p>
+          <p class="dim small">Podaj potem swój nick nauczycielowi, żeby wiedział, że to Ty.</p>
+          ${err}<button class="main" id="next">Tak, dołączam do klasy</button><button type="button" class="link" data-a="who" data-v="u" data-keep="1">Nie, chcę poprawić dane</button></form>`
+        : u ? h`<form data-f="loginU">
+          <label><span>Kod klasy</span><input class="big" id="kod" name="kod" placeholder="np. 7a-0001" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="24" value="${S.kod || ''}"></label>
+          <label><span>Twój nick</span><input class="big" id="nick" name="nick" autocomplete="off" autocapitalize="none" spellcheck="false" required minlength="2" maxlength="24" value="${S.nick || ''}"></label>
+          <label><span>Twój PIN (4 cyfry)</span><input class="big" id="pin" name="pin" inputmode="numeric" pattern="[0-9]{4}" title="4 cyfry" maxlength="4" autocomplete="off" required></label>
+          ${err}${noteHtml()}<button class="main">Wejdź</button>
+          <p class="dim small">Pierwszy raz? Kod dostajesz od nauczyciela, a nick i PIN wymyślasz sam lub sama. Nie używaj imienia i nazwiska.</p></form>`
+        : reg ? h`<form data-f="reg">
+          <label><span>Imię i nazwisko</span><input id="r-nazwa" name="nazwa" autocomplete="name" required maxlength="60"></label>
+          <label><span>Login</span><input id="r-login" name="login" autocomplete="username" autocapitalize="none" required></label>
+          <label><span>Hasło (co najmniej 8 znaków)</span><input id="r-haslo" name="haslo" type="password" autocomplete="new-password" minlength="8" required></label>
+          ${err}<button class="main">Załóż konto</button><button type="button" class="link" data-a="reg" data-v="">Mam już konto</button></form>`
+        : h`<form data-f="loginN">
+          <label><span>Login</span><input id="n-login" name="login" autocomplete="username" autocapitalize="none" required></label>
+          <label><span>Hasło</span><input id="n-haslo" name="haslo" type="password" autocomplete="current-password" required></label>
+          ${err}${noteHtml()}<button class="main">Zaloguj</button><button type="button" class="link" data-a="reg" data-v="1">Załóż konto nauczyciela</button></form>`}
+      </div></div></div>`;
+  },
+  load: () => h`<main class="wrap"><p class="dim" role="status">Wczytuję…</p></main>`,
+
+  /* uczeń */
+  home() {
+    return h`${top_(U.nick + ', ' + U.klasa)}<main class="wrap stack"><h1>Co dziś ćwiczysz?</h1>${pending()}${noteHtml()}
+      ${U.listy.length ? h`<div class="sets">${U.listy.map(l => { const c = counts(l); return h`<button class="set" data-a="set" data-v="${l.id}"><span><h3>${l.tytul}</h3><span class="dim small">${slowek(l.slowa.length)}${c.due ? ', do powtórki ' + c.due : ''}</span></span><span><span class="meter" style="display:block"><i style="width:${c.done / l.slowa.length * 100}%"></i></span><span class="small">Opanowane: ${c.done} z ${l.slowa.length}</span></span></button>`; })}</div>`
+        : h`<p>Nauczyciel nie dodał jeszcze żadnej listy do Twojej klasy.</p>`}
+      <div><button data-a="refresh">Odśwież listy</button></div></main>`;
+  },
+  set() {
+    const l = cur(), c = counts(l), gaps = l.slowa.filter(gapOf).length;
+    return h`${top_(U.nick)}<main class="wrap stack"><div><button class="link" data-a="home">Wszystkie listy</button><h1>${l.tytul}</h1></div>${pending()}
+      <p>Opanowane: ${c.done} z ${l.slowa.length}. Słówko jest opanowane, gdy pamiętasz je w kilku powtórkach rozłożonych w czasie.</p>
+      <div class="modes">
+        <button data-a="play" data-v="fiszki"><b>Fiszki</b><span class="dim small">Odwróć i oceń, czy umiesz</span></button>
+        <button data-a="play" data-v="wybor"><b>Wybór</b><span class="dim small">Znajdź dobre tłumaczenie</span></button>
+        <button data-a="play" data-v="pisanie"><b>Pisanie</b><span class="dim small">Napisz słówko z pamięci</span></button>
+        ${gaps && l.slowa.length > 2 ? h`<button data-a="play" data-v="luki"><b>Luki</b><span class="dim small">Uzupełnij zdania</span></button>` : ''}
+        ${c.bad ? h`<button data-a="play" data-v="bledy"><b>Moje błędy (${c.bad})</b><span class="dim small">Popraw to, co się myliło</span></button>` : ''}
+        <button data-a="play" data-v="zdania"><b>Zdania</b><span class="dim small">Ułóż zdanie dla nauczyciela</span></button>
       </div>
-    </section>
+      <table><thead><tr><th>Słówko</th><th>Tłumaczenie</th><th>Poziom</th></tr></thead><tbody>${l.slowa.map(w => h`<tr><td><b>${w[0]}</b></td><td>${w[1]}</td><td>${dots(l.stan[key(w[0])])}</td></tr>`)}</tbody></table></main>`;
+  },
+  play() {
+    const l = cur(), q = R.q[R.i], w = q && q.w;
+    const head = h`<div class="row"><button class="link" data-a="stop">Zakończ</button><div class="meter" style="flex:1"><i style="width:${R.i / R.q.length * 100}%"></i></div><span class="small">${Math.min(R.i + 1, R.q.length)} z ${R.q.length}</span></div>`;
+    if (!q) return h`${top_(U.nick)}<main class="wrap"><div class="play"><h1>${R.good} z ${R.first} za pierwszym razem</h1>
+      ${R.miss.length ? h`<div class="box"><h3>Jeszcze raz obejrzyj</h3>${R.miss.map(m => h`<p><b>${m[0]}</b>: ${m[1]}</p>`)}</div>` : h`<p>Bez ani jednej pomyłki.</p>`}
+      ${pending()}<div class="row"><button class="main" data-a="play" data-v="${R.mode === 'bledy' && !counts(l).bad ? 'fiszki' : R.mode}" id="next">Następna runda</button><button data-a="set" data-v="${l.id}">Wróć do listy</button></div></div></main>`;
+    const listen = h`<button data-a="listen" type="button">Posłuchaj</button>`;
+    let body;
+    if (R.mode === 'fiszki') body = R.open
+      ? h`<div class="card back"><strong>${w[0]}</strong><span>${w[1]}</span>${w[2] ? h`<em>${w[2]}</em>` : ''}</div><div class="two"><button data-a="ans" data-v="0">Jeszcze nie umiem</button><button class="main" data-a="ans" data-v="1" id="next">Umiem</button></div><div>${listen}</div>`
+      : h`<button class="card" data-a="flip" id="next"><strong>${w[1]}</strong><span>Przypomnij sobie słówko, potem odwróć</span></button>`;
+    else if (q.opts) body = h`<div class="card"><strong>${R.mode === 'luki' ? new Raw('<span style="font-size:.66em">' + val(q.text) + '</span>') : q.text}</strong>${R.mode === 'luki' ? h`<span>${w[1]}</span>` : ''}</div>
+      <div class="opts">${q.opts.map((o, i) => h`<button data-a="pick" data-v="${i}" ${R.done ? 'disabled' : ''} class="${R.done ? (o === q.ok ? 'good' : i === R.pick ? 'wrong' : '') : ''}">${o}</button>`)}</div>`;
+    else body = h`<div class="card"><strong>${w[1]}</strong>${w[2] ? h`<span>${gapOf(w) || ''}</span>` : ''}</div>
+      <form data-f="type" class="stack"><label><span>Napisz po ${ { 'en-GB': 'angielsku', 'de-DE': 'niemiecku', 'es-ES': 'hiszpańsku', 'fr-FR': 'francusku', 'it-IT': 'włosku' }[l.jezyk] || 'angielsku' }</span><input id="typed" name="t" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${R.typed || ''}" ${R.done ? 'readonly' : ''}></label>${R.done ? '' : h`<div class="row"><button class="main">Sprawdź</button><button type="button" data-a="giveup">Nie wiem</button></div>`}</form>`;
+    return h`${top_(U.nick)}<main class="wrap"><div class="play">${head}${body}
+      ${R.done ? h`<p class="msg ${R.good1 ? 'ok' : ''}" role="status">${R.good1 ? 'Dobrze!' : 'Poprawnie: '}${R.good1 ? '' : h`<b>${w[0]}</b> = ${w[1]}`}</p><div class="row"><button class="main" data-a="next" id="next">Dalej</button>${listen}</div>` : ''}</div></main>`;
+  },
+  say() {
+    const l = cur(), w = S.w;
+    return h`${top_(U.nick)}<main class="wrap"><div class="play"><button class="link" data-a="set" data-v="${l.id}" style="justify-self:start">Wróć do listy</button>
+      <div class="card"><strong>${w[0]}</strong><span>${w[1]}</span></div>
+      <form data-f="sentence" class="stack"><label><span>Ułóż zdanie z tym słówkiem. Przeczyta je Twój nauczyciel.</span><textarea id="zd" name="zd" rows="3" maxlength="400" required></textarea></label>${err}${noteHtml()}<div class="row"><button class="main">Wyślij</button><button type="button" data-a="otherWord">Inne słówko</button></div></form></div></main>`;
+  },
 
-    <section id="view-login" class="card">
-      <h2>Wejście ucznia</h2>
-      <form id="student-login-form">
-        <div class="grid-2">
-          <div>
-            <label for="student-class-input">Kod klasy</label>
-            <input type="text" id="student-class-input" required autocomplete="off" />
-          </div>
-          <div>
-            <label for="student-nick-input">Nick</label>
-            <input type="text" id="student-nick-input" required autocomplete="off" />
-          </div>
-        </div>
-        <div class="row" style="margin-top:12px;">
-          <button type="submit" class="primary">Wejdź do klasy</button>
-        </div>
-        <p id="auth-error" class="banner warn" style="margin-top:10px;" hidden></p>
-      </form>
-    </section>
+  /* nauczyciel */
+  panel() {
+    const tab = S.tab || 'klasy';
+    return h`${topT()}<main class="wrap">${tabs(tab)}${noteHtml()}
+    ${tab === 'klasy' ? h`<div class="stack"><h2>Twoje klasy</h2>
+      ${T.klasy.length ? h`<div class="items">${T.klasy.map(k => h`<button data-a="class" data-v="${k.id}"><b>${k.nazwa}</b><span class="code">${k.kod}</span><span class="dim">${plural(k.uczniow, 'uczeń', 'uczniów', 'uczniów')}, ${plural(T.listy.filter(l => l.klasy.includes(k.id)).length, 'lista', 'listy', 'list')}</span></button>`)}</div>` : h`<p>Zacznij od dodania klasy. Wymyślisz jej kod, a uczniowie dołączą sami.</p>`}
+      <form data-f="addClass" class="box stack"><h3>Nowa klasa</h3><div class="two"><label><span>Nazwa</span><input id="k-nazwa" name="nazwa" placeholder="np. Klasa 7a" maxlength="60" required></label><label><span>Kod, który wymyślasz</span><input id="k-kod" name="kod" placeholder="np. 7a-0001" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="4" maxlength="20" required></label></div>${err}<div><button class="main">Dodaj klasę</button></div></form></div>`
+    : tab === 'listy' ? h`<div class="stack"><div class="row"><h2 style="margin-right:auto">Twoje listy słów</h2><button class="main" data-a="newList">Nowa lista</button></div>
+      ${T.listy.length ? h`<div class="items">${T.listy.map(l => h`<button data-a="editList" data-v="${l.id}"><b>${l.tytul}</b><span>${slowek(l.liczba)}</span><span class="dim">${l.klasy.length ? 'Dla: ' + l.klasy.map(kname).join(', ') : 'Nieprzypisana do żadnej klasy'}</span></button>`)}</div>` : h`<p>Nie masz jeszcze list. Możesz wkleić słówka albo wczytać plik z Excela.</p>`}</div>`
+    : h`<form data-f="pass" class="stack" style="max-width:440px"><h2>Zmiana hasła</h2><p class="dim">Twój login: ${T.login}</p><label><span>Obecne hasło</span><input id="p-stare" type="password" name="stare" autocomplete="current-password" required></label><label><span>Nowe hasło (co najmniej 8 znaków)</span><input id="p-nowe" type="password" name="haslo" minlength="8" autocomplete="new-password" required></label>${err}<div><button class="main">Zmień hasło</button></div></form>`}</main>`;
+  },
+  edit() {
+    const l = S.list, p = parse(l.text);
+    return h`${topT()}<main class="wrap stack"><div><button class="link" data-a="tab" data-v="listy">Wszystkie listy</button><h2>${l.id ? 'Edycja listy' : 'Nowa lista'}</h2></div>
+    <form data-f="saveList" class="edit"><div class="stack">
+      <label><span>Tytuł</span><input id="l-tytul" name="tytul" value="${l.tytul}" maxlength="80" placeholder="np. Unit 6: Learning" required></label>
+      <label><span>Słówka, każde w nowej linii</span><textarea id="l-text" name="text" rows="14" placeholder="reluctant = niechętny = She was reluctant to help.
+to achieve = osiągnąć">${l.text}</textarea></label>
+      <p class="dim small">Wzór: słówko = tłumaczenie = zdanie z przykładem. Zdanie jest nieobowiązkowe, powstają z niego ćwiczenia z lukami. Możesz też wkleić kolumny prosto z Excela.</p>
+      <label><span>Albo wczytaj plik (Excel, CSV, TXT)</span><input type="file" id="l-file" accept=".xlsx,.xls,.ods,.csv,.tsv,.txt"></label></div>
+    <div class="stack" style="align-content:start">
+      <div class="box" id="preview" aria-live="polite">${preview(p)}</div>
+      <label><span>Język słówek</span><select id="l-jezyk" name="jezyk">${Object.keys(LANGS).map(x => h`<option value="${x}" ${x === l.jezyk ? 'selected' : ''}>${LANGS[x]}</option>`)}</select></label>
+      <div class="checks"><span class="lab">Dla których klas?</span>${T.klasy.length ? T.klasy.map(k => h`<label><input type="checkbox" name="klasy" id="c-${k.id}" value="${k.id}" ${l.klasy.includes(k.id) ? 'checked' : ''}>${k.nazwa}</label>`) : h`<p class="dim">Najpierw dodaj klasę. Listę możesz zapisać już teraz i przypisać później.</p>`}</div>
+      ${err}<div class="row"><button class="main">Zapisz listę</button>${l.id ? h`<button type="button" class="danger" data-a="delList" data-sure="Na pewno usunąć z wynikami?">Usuń listę</button>` : ''}</div></div></form></main>`;
+  },
+  class() {
+    const K = S.K, k = K.klasa, lists = T.listy.filter(l => l.klasy.includes(k.id)), sel = S.sel || '';
+    const inScope = sel ? lists.filter(l => l.id === sel) : lists, ids = inScope.map(l => l.id), total = inScope.reduce((a, l) => a + l.liczba, 0);
+    const rows = classRows(K, ids), hard = {};
+    K.wyniki.filter(r => ids.includes(r.l)).forEach(r => r.trudne.forEach(([w]) => hard[w] = (hard[w] || 0) + 1));
+    const top = Object.entries(hard).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    return h`${topT()}<main class="wrap stack"><div><button class="link" data-a="tab" data-v="klasy">Wszystkie klasy</button><h1>${k.nazwa}</h1></div>${noteHtml()}${err}
+    <div class="invite"><span>Kod klasy</span><strong>${k.kod}</strong><p>${k.otwarta ? 'Uczeń wpisuje ten kod, wymyśla nick i PIN, a potem mówi Ci, jaki ma nick.' : 'Dopisywanie nowych uczniów jest zamknięte. Wejdą tylko ci, którzy już mają nick.'}</p>${window.DEMO ? '' : h`<div class="row"><button data-a="copy">Skopiuj link dla klasy</button><span class="small" id="link">${classLink(k.kod)}</span></div>`}</div>
+    ${K.uczniowie.length ? h`<div class="row"><label style="flex:1 1 220px;max-width:340px"><span class="small">Wyniki z</span><select id="selList">${[{ id: '', tytul: 'wszystkich list' }, ...lists].map(l => h`<option value="${l.id}" ${l.id === sel ? 'selected' : ''}>${l.tytul}</option>`)}</select></label><span style="margin-left:auto"></span><button data-a="reclass">Odśwież</button><button data-a="csv">Pobierz wyniki (CSV)</button></div>
+      <table class="st"><thead><tr><th>Nick</th><th>PIN</th><th style="width:24%">Opanowane</th><th class="n">Odpowiedzi</th><th class="n">Dobrze</th><th>Ostatnio</th></tr></thead><tbody>
+      ${rows.map(r => h`<tr><td><button class="link" data-a="pupil" data-v="${r.u.id}">${r.u.nick}</button></td><td data-l="PIN" class="code">${r.u.pin}</td><td class="full"><span class="small">${r.opan} z ${total}</span><div class="meter"><i style="width:${total ? r.opan / total * 100 : 0}%"></i></div></td><td class="n" data-l="Odpowiedzi">${r.odp}</td><td class="n" data-l="Dobrze">${r.odp ? Math.round(r.pop / r.odp * 100) + '%' : 'brak'}</td><td data-l="Ostatnio">${when(r.ost)}</td></tr>`)}</tbody></table>
+      ${top.length ? h`<div class="box"><h3>Najtrudniejsze słówka w klasie</h3><p>${top.map(([w, n], i) => h`${i ? ', ' : ''}<b>${w}</b> (${plural(n, 'uczeń', 'uczniów', 'uczniów')})`)}</p></div>` : ''}
+      ${lists.length ? '' : h`<p class="msg">Ta klasa nie ma jeszcze żadnej listy słów. Dodaj ją w zakładce „Listy słów”.</p>`}` : ''}
+      ${K.uczniowie.length ? '' : h`<p>Nikt jeszcze nie dołączył. Podaj klasie kod i kliknij „Odśwież”.</p><div><button data-a="reclass">Odśwież</button></div>`}
+      <form data-f="saveClass" class="box stack"><h3>Ustawienia klasy</h3><div class="two"><label><span>Nazwa</span><input id="s-nazwa" name="nazwa" value="${k.nazwa}" maxlength="60" required></label><label><span>Kod</span><input id="s-kod" name="kod" value="${k.kod}" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="4" maxlength="20" required></label></div>
+      <div class="checks"><label><input type="checkbox" id="s-otw" name="otwarta" ${k.otwarta ? 'checked' : ''}>Nowi uczniowie mogą dołączać</label></div><div><button class="main">Zapisz ustawienia</button></div></form>
+      <div><button class="danger" data-a="delClass" data-sure="Na pewno? Znikną uczniowie i wyniki">Usuń klasę</button></div></main>`;
+  },
+  pupil() {
+    const P = S.P;
+    return h`${topT()}<main class="wrap stack"><div><button class="link" data-a="class" data-v="${S.kid}">Wróć do klasy</button><h1>${P.uczen.nick}</h1></div>${noteHtml()}${err}
+      ${P.postepy.length ? P.postepy.map(p => h`<section class="stack"><h2>${p.tytul}</h2><p class="dim">Odpowiedzi: ${p.odp}, dobrze: ${p.odp ? Math.round(p.pop / p.odp * 100) : 0}%, ostatnio: ${when(p.ost)}</p><table><thead><tr><th>Słówko</th><th>Poziom</th><th class="n">Dobrze</th><th class="n">Źle</th></tr></thead><tbody>${p.slowa.map(w => { const s = p.stan[key(w[0])]; return h`<tr><td><b>${w[0]}</b> <span class="dim small">${w[1]}</span></td><td>${dots(s)}</td><td class="n">${s ? s[1] : 0}</td><td class="n">${s ? s[2] : 0}</td></tr>`; })}</tbody></table></section>`) : h`<p>Ten uczeń jeszcze nie ćwiczył.</p>`}
+      ${P.zdania.length ? h`<section class="stack"><h2>Zdania ucznia</h2>${P.zdania.map(z => h`<p><b>${z.slowo}</b>, ${when(z.data)}<br>${z.zdanie}</p>`)}</section>` : ''}
+      <div class="row"><button data-a="newPin" data-sure="Stary PIN przestanie działać. Zmienić?">Nowy PIN</button><button class="danger" data-a="delPupil" data-sure="Na pewno usunąć z wynikami?">Usuń ucznia</button></div></main>`;
+  }
+};
+const classLink = kod => location.origin + location.pathname + '#' + encodeURIComponent(kod);
+const topT = () => top_(T.nazwa);
+const tabs = t => h`<div class="tabs">${[['klasy', 'Klasy'], ['listy', 'Listy słów'], ['konto', 'Konto']].map(([v, n]) => h`<button data-a="tab" data-v="${v}" aria-pressed="${v === t}">${n}</button>`)}</div>`;
+const kname = id => (T.klasy.find(k => k.id === id) || {}).nazwa || '';
+const dots = s => h`<span class="lv" role="img" aria-label="poziom ${s ? s[0] : 0} z 5">${[1, 2, 3, 4, 5].map(i => h`<i class="${s && s[0] >= i ? 'on' : ''}"></i>`)}</span>`;
+const pending = () => queue().length ? h`<p class="msg">Część wyników czeka na wysłanie. Nie zamykaj strony, wyślą się po powrocie internetu. <button class="link" data-a="flush">Wyślij teraz</button></p>` : '';
+const preview = p => h`<h3>${slowek(p.words.length)}${p.words.filter(w => w[2]).length ? ', w tym ' + p.words.filter(w => w[2]).length + ' z przykładem' : ''}</h3>${p.words.slice(0, 5).map(w => h`<p><b>${w[0]}</b>: ${w[1]}</p>`)}${p.words.length > 5 ? h`<p class="dim">i kolejne ${p.words.length - 5}</p>` : ''}${p.bad.length ? h`<p class="msg" style="margin-top:10px">Bez tłumaczenia, zostaną pominięte: ${p.bad.slice(0, 6).join(', ')}${p.bad.length > 6 ? ' i ' + (p.bad.length - 6) + ' więcej' : ''}</p>` : ''}${p.dup ? h`<p class="dim small">Powtórzone wpisy: ${p.dup}. Zostanie pierwszy z nich.</p>` : ''}`;
+function classRows(K, ids) {
+  return K.uczniowie.map(u => { const m = K.wyniki.filter(r => r.u === u.id && ids.includes(r.l)), s = f => m.reduce((a, r) => a + r[f], 0); return { u, odp: s('odp'), pop: s('pop'), opan: s('opan'), ost: Math.max(0, ...m.map(r => r.ost)) }; });
+}
 
-    <section id="view-dashboard" hidden>
-      <div class="card">
-        <h2 id="student-greeting">Uczeń</h2>
-        <p id="student-stats-line" class="muted"></p>
-        <div class="tabs">
-          <button type="button" data-mode="sm2" class="active">Fiszki</button>
-          <button type="button" data-mode="gaps">Luki</button>
-          <button type="button" data-mode="ai">Zdania</button>
-          <button type="button" data-mode="inbox">Błędy (<span id="inbox-count">0</span>)</button>
-        </div>
-      </div>
-
-      <div id="mode-sm2" class="card">
-        <div id="sm2-card-area"></div>
-      </div>
-
-      <div id="mode-gaps" class="card" hidden>
-        <div id="gaps-area"></div>
-      </div>
-
-      <div id="mode-ai" class="card" hidden>
-        <h3>Napisz zdanie ze słówkiem</h3>
-        <select id="ai-word-select"></select>
-        <textarea id="ai-input" rows="3" style="margin-top:8px;" placeholder="Wpisz zdanie po angielsku..."></textarea>
-        <div class="row" style="margin-top:8px;">
-          <button type="button" class="primary" id="btn-check-ai">Sprawdź</button>
-        </div>
-        <div id="ai-feedback" style="margin-top:10px;"></div>
-      </div>
-
-      <div id="mode-inbox" class="card" hidden>
-        <h3>Do poprawy</h3>
-        <div id="inbox-area"></div>
-      </div>
-    </section>
-
-    <section id="view-teacher" hidden>
-      <div id="teacher-login-box" class="card">
-        <h2>Logowanie nauczyciela</h2>
-        <form id="teacher-login-form">
-          <div class="grid-2">
-            <div>
-              <label for="teacher-id-input">ID nauczyciela</label>
-              <input type="text" id="teacher-id-input" required />
-            </div>
-            <div>
-              <label for="teacher-pin-input">PIN</label>
-              <input type="password" id="teacher-pin-input" required />
-            </div>
-          </div>
-          <div class="row" style="margin-top:12px;">
-            <button type="submit" class="primary">Zaloguj</button>
-            <button type="button" id="btn-back-to-student">Wróć</button>
-          </div>
-          <p id="teacher-error" class="banner warn" style="margin-top:10px;" hidden></p>
-        </form>
-      </div>
-
-      <div id="teacher-dashboard-box" class="card" hidden>
-        <h2 id="teacher-title">Panel nauczyciela</h2>
-        <p id="teacher-classes-summary" class="muted"></p>
-        <div class="row" style="margin-bottom:12px;">
-          <select id="teacher-class-select" style="max-width:240px;"></select>
-          <button type="button" id="btn-teacher-refresh">Odśwież</button>
-          <button type="button" id="btn-teacher-csv">Eksport CSV</button>
-          <button type="button" id="btn-teacher-logout">Wyloguj</button>
-        </div>
-        <form id="teacher-add-word-form" class="card">
-          <h3>Dodaj słówko</h3>
-          <div class="grid-2">
-            <input type="text" id="w-en" placeholder="EN" required />
-            <input type="text" id="w-pl" placeholder="PL" required />
-            <input type="text" id="w-pos" placeholder="Część mowy" />
-            <input type="text" id="w-col" placeholder="Kolokacja" />
-            <input type="text" id="w-reg" placeholder="Rejestr" />
-            <input type="text" id="w-pit" placeholder="Pułapka" />
-            <input type="text" id="w-ex" placeholder="Przykład" />
-          </div>
-          <div class="row" style="margin-top:10px;">
-            <button type="submit" class="primary">Dodaj</button>
-          </div>
-        </form>
-        <div id="teacher-words-list"></div>
-        <div id="teacher-progress-table"></div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const STORAGE_KEYS = {
-      STATE: 'vocab_trainer_state_v2',
-      SESSION: 'vocab_trainer_session_v2',
-      ENDPOINT: 'vocab_trainer_endpoint_v2',
-      QUEUE: 'vocab_trainer_sync_queue_v2'
-    };
-
-    const DEFAULT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzIssR5SPk5QmCD8g7nQIOhkNyFTBw186470gWzvPzRQwhoSyM3eaRp7t7beiVtR6vyHQ/exec';
-
-    const DEFAULT_WORDS = [
-      { word_id: 'w1', en: 'reluctant', pl: 'niechętny', pos: 'adj', collocation: 'reluctant to admit', register: 'neutral', pitfall: 'nie mylić z hesitant', example: 'She was reluctant to share her notes.' }
-    ];
-    const DEFAULT_GAP_SETS = [
-      {
-        set_id: 'set1',
-        words: ['reluctant', 'reliable', 'achieve', 'outcome', 'hesitate', 'accurate', 'mention'],
-        sentences: ['The final ___ is unknown.', 'Do not ___ to ask.', 'We need ___ data.', 'She worked to ___ a goal.', 'He did not ___ it.'],
-        answers: ['outcome', 'hesitate', 'accurate', 'achieve', 'mention'],
-        distractors: ['reluctant', 'reliable']
-      }
-    ];
-
-    const memoryStorage = new Map();
-    function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return memoryStorage.get(k) ?? null; } }
-    function safeSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { memoryStorage.set(k, v); return false; } }
-    function safeRemove(k) { try { window.localStorage.removeItem(k); } catch (e) {} memoryStorage.delete(k); }
-    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    function normClass(r) { return String(r || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,20); }
-    function normNick(r) { return String(r || '').trim().replace(/\s+/g,'_').replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ_-]/g,'').slice(0,24); }
-
-    let endpointUrl = (safeGet(STORAGE_KEYS.ENDPOINT) || DEFAULT_ENDPOINT || '').trim();
-    let appState = (() => {
-      try {
-        const p = JSON.parse(safeGet(STORAGE_KEYS.STATE) || '{}');
-        return { classes: p.classes || {}, aiSessionUsed: p.aiSessionUsed || 0, aiSessionLimit: 25, aiCache: p.aiCache || {} };
-      } catch (e) {
-        return { classes: {}, aiSessionUsed: 0, aiSessionLimit: 25, aiCache: {} };
-      }
-    })();
-
-    let currentSession = null, currentView = 'login', currentMode = 'sm2', teacherAuth = null, selectedTeacherClass = '';
-    let gapChoices = [null,null,null,null,null], selectedGapWord = '';
-
-    function getQueue() { try { return JSON.parse(safeGet(STORAGE_KEYS.QUEUE) || '[]'); } catch (e) { return []; } }
-    function setQueue(q) { safeSet(STORAGE_KEYS.QUEUE, JSON.stringify(q.slice(-200))); updateSync(); }
-    function enqueue(payload) { const q = getQueue(); q.push(payload); setQueue(q); }
-    function updateSync() {
-      document.getElementById('queue-count').textContent = String(getQueue().length);
-      document.getElementById('sync-status').textContent = endpointUrl ? (getQueue().length ? `Bufor: ${getQueue().length}` : 'Połączono') : 'Tryb lokalny';
+/* ---------- wczytywanie list ---------- */
+function parse(text) {
+  const words = [], bad = [], seen = new Set(); let dup = 0;
+  String(text).split(/\r?\n/).forEach(line => {
+    line = line.replace(/^\s*(\d+[.)]|[•*])\s+/, '').trim();
+    if (!line) return;
+    let p;
+    if (line.includes('\t')) p = line.split('\t');
+    else if (line.includes('=')) p = line.split('=');
+    else {
+      const m = line.match(/^(.+?)(?:\s+[-–—]\s+|\s*[–—]\s*|\s*;\s*|:\s+)(.+)$/);
+      p = m ? [m[1], ...m[2].split('|')] : [line];
     }
-    function persist() {
-      if (!safeSet(STORAGE_KEYS.STATE, JSON.stringify(appState))) {
-        const b = document.getElementById('storage-banner');
-        b.textContent = 'Tryb pamięci tymczasowej.';
-        b.hidden = false;
-      }
+    p = p.map(x => x.trim());
+    if (!p[0] || !p[1]) { bad.push(p[0] || p[1] || line); return; }
+    if (seen.has(key(p[0]))) { dup++; return; }
+    seen.add(key(p[0]));
+    words.push(p[2] ? [p[0], p[1], p[2]] : [p[0], p[1]]);
+  });
+  return { words, bad, dup };
+}
+async function readFile(f) {
+  if (/\.txt$/i.test(f.name)) return f.text();
+  if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => no(new Error('Nie udało się otworzyć pliku. Skopiuj kolumny z Excela i wklej je w pole.')); document.head.append(s); });
+  const wb = /\.(csv|tsv)$/i.test(f.name) ? XLSX.read((await f.text()).replace(/^\uFEFF/, ''), { type: 'string', raw: true }) : XLSX.read(await f.arrayBuffer());
+  let rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+  if (rows[0] && /^(en|english|angielski|word|term|słowo|słówko|słówka)$/i.test(String(rows[0][0]).trim())) rows = rows.slice(1);
+  return rows.map(r => r.slice(0, 3).map(c => String(c).replace(/\s+/g, ' ').trim()).join('\t')).filter(r => r.trim()).join('\n');
+}
+
+/* ---------- nauka ---------- */
+const DAY = 864e5, GAPS = [0, DAY / 6, DAY, 3 * DAY, 7 * DAY, 16 * DAY];
+const cur = () => U.listy.find(l => l.id === S.lid);
+const due = s => !!s && Date.now() - s[3] >= GAPS[s[0]];
+const counts = l => { let done = 0, d = 0, bad = 0; l.slowa.forEach(w => { const s = l.stan[key(w[0])]; if (!s) return; if (s[0] >= 3) done++; if (due(s)) d++; if (s[0] === 0 && s[2]) bad++; }); return { done, due: d, bad }; };
+function grade(s, ok) { s = s ? [...s] : [0, 0, 0, 0]; const now = Date.now(), time = now - s[3] >= GAPS[s[0]]; if (ok) { s[1]++; if (time) { s[0] = Math.min(5, s[0] + 1); s[3] = now; } } else { s[2]++; s[0] = 0; s[3] = now; } return s; }
+function gapOf(w) {
+  if (!w[2]) return '';
+  const t = w[0].replace(/^(to|a|an|the)\s+/i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), re = new RegExp('(^|[^\\p{L}])' + t + '(?![\\p{L}])', 'iu');
+  return re.test(w[2]) ? w[2].replace(re, '$1_____') : '';
+}
+function pickWords(l, mode) {
+  let a = l.slowa.map(w => ({ w, s: l.stan[key(w[0])] }));
+  if (mode === 'luki') a = a.filter(x => gapOf(x.w));
+  if (mode === 'bledy') a = a.filter(x => x.s && x.s[0] === 0 && x.s[2]);
+  const rank = x => x.s && due(x.s) ? 0 : !x.s ? 1 : 2;
+  return shuffle(a).sort((x, y) => rank(x) - rank(y) || (rank(x) === 2 ? x.s[0] - y.s[0] : 0)).slice(0, 10).map(x => x.w);
+}
+function ask(w) {
+  const l = cur(), kind = R.mode;
+  if (kind === 'luki' || (kind === 'wybor' && l.slowa.length > 1)) {
+    const f = kind === 'luki' ? 0 : Math.random() < .5 ? 1 : 0, ok = w[f];
+    const others = [...new Set(shuffle(l.slowa).filter(x => x !== w && x[1 - f] !== w[1 - f]).map(x => x[f]))].filter(x => x !== ok).slice(0, 3);
+    return { w, ok, opts: shuffle([ok, ...others]), text: kind === 'luki' ? gapOf(w) : w[1 - f] };
+  }
+  return { w };
+}
+function play(mode) {
+  const words = pickWords(cur(), mode);
+  R = { mode, i: 0, good: 0, first: words.length, miss: [], log: [], retry: new Set() };
+  R.q = words.map(ask);
+  S.view = 'play'; say(null); draw(mode === 'pisanie' || mode === 'bledy' ? 'typed' : 'next');
+}
+function mark(ok) {
+  const w = R.q[R.i].w, k = key(w[0]), l = cur();
+  if (!R.retry.has(k)) { // liczy się pierwsza odpowiedź w rundzie
+    R.log.push([w[0], ok ? 1 : 0]);
+    l.stan[k] = grade(l.stan[k], ok);
+    if (ok) R.good++; else R.miss.push(w);
+  }
+  if (!ok) { R.retry.add(k); R.q.push(ask(w)); }
+}
+function next() {
+  R.i++; R.done = R.open = false; R.typed = ''; R.pick = -1;
+  if (R.i >= R.q.length) finish();
+  draw(R.q[R.i] && !R.q[R.i].opts && R.mode !== 'fiszki' ? 'typed' : 'next');
+}
+const norm = s => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/\([^)]*\)/g, ' ').replace(/[.!?…]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(to|a|an|the)\s+(?=\S)/, '');
+const right = (t, w) => !!norm(t) && [w, ...w.split(/[\/;,]/)].some(x => norm(x) === norm(t));
+function finish() {
+  if (!R || !R.log.length) return;
+  enqueue('zapisz', { lista: S.lid, odp: R.log });
+  R.log = [];
+}
+const qk = () => 'kol_' + U.uid;
+const queue = () => (U && store.get(qk())) || (U && U.q) || [];
+function setQ(q) { U.q = q; store.set(qk(), q.length ? q : null); }
+function enqueue(a, d) { setQ([...queue(), { a, d: { ...d, paczka: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) } }]); return flush(); }
+let flushing = null;
+function flush() {
+  return flushing ||= (async () => {
+    await null;
+    let e0 = null;
+    while (U && queue().length) {
+      const u = U, it = queue()[0];
+      try { await api(it.a, it.d, u.token); }
+      catch (e) { if (e.kod === 'SIEC' || e.kod === 'ZAJETY' || e.kod === 'SESJA') { e0 = e; break; } }
+      if (U !== u) break;
+      setQ(queue().filter(x => x.d.paczka !== it.d.paczka));
     }
-    function ensureClass(code, name) {
-      return appState.classes[code] ||= { className: name || `Klasa ${code}`, words: [...DEFAULT_WORDS], gapSets: [...DEFAULT_GAP_SETS], students: {} };
-    }
-    function ensureStudent(code, nick) {
-      const c = ensureClass(code);
-      return c.students[nick] ||= { nick, visits: 0, exercisesDone: 0, correctCount: 0, gapScore: 0, aiCount: 0, aiScoreSum: 0, lastSentence: '', sm2: {}, errorInbox: [] };
-    }
+    if (U && ((S.view === 'play' && R && !R.q[R.i]) || S.view === 'home' || S.view === 'set')) draw();
+    return e0;
+  })().finally(() => { flushing = null; });
+}
+addEventListener('online', () => U && flush());
+function speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g, '').replace(/\//g, ', ')); u.lang = cur().jezyk; u.rate = .9; speechSynthesis.speak(u); } catch {} }
 
-    async function sendPayload(payload) {
-      const r = await fetch(endpointUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const d = await r.json();
-      if (!d || !d.ok) throw new Error((d && d.error) || 'Błąd zapisu');
-      return d;
-    }
+/* ---------- akcje ---------- */
+function enter(r, token) { U = { token, uid: r.uid, nick: r.nick, klasa: r.klasa, listy: r.listy }; store.set('uczen', token); }
+async function loadStudent(token) {
+  const old = U; let r;
+  if (old) await flush();
+  r = await api('start', {}, token); enter(r, token);
+}
+async function loadPanel() { const t = T.token, r = await api('panel', {}, t); T = { token: t, nazwa: r.nazwa, login: r.login, klasy: r.klasy, listy: r.listy }; }
+async function openClass(id, msg) { const K = await api('klasa', { id }, tokT()); await loadPanel(); const sel = S.sel; go('class', { K, kid: id, sel }); if (msg) { say(msg, true); draw(); } }
+function setT(token, nazwa) { T = { token, nazwa, klasy: [], listy: [] }; try { sessionStorage.setItem('ts3_n', token); } catch {} }
 
-    async function flushQueue() {
-      if (!endpointUrl) return;
-      const q = getQueue();
-      if (!q.length) return;
-      const remaining = [];
-      for (let i = 0; i < q.length; i += 1) {
-        try {
-          await sendPayload(q[i]);
-        } catch (e) {
-          remaining.push(...q.slice(i));
-          break;
-        }
-      }
-      setQueue(remaining);
-    }
+const FORMS = {
+  async loginU(d) {
+    const r = await api('logowanieU', d);
+    if (r.nowy) { S = { view: 'door', who: 'u', kod: d.kod, nick: d.nick, join: { ...d, nick: r.nick, klasa: r.klasa } }; say(null); draw('next'); return; }
+    T = null; enter(r, r.token); go('home'); flush();
+  },
+  async join() { const { kod, nick, pin } = S.join, r = await api('logowanieU', { kod, nick, pin, nowy: true }); T = null; enter(r, r.token); go('home'); flush(); },
+  async loginN(d) { const r = await api('logowanieN', d); U = null; setT(r.token, r.nazwa); await loadPanel(); go('panel'); },
+  async reg(d) { const r = await api('rejestracja', d); U = null; setT(r.token, r.nazwa); await loadPanel(); go('panel'); },
+  async addClass(d) { const r = await api('dodajKlase', d, tokT()); await openClass(r.id, 'Klasa dodana. Podaj uczniom kod.'); },
+  async saveClass(d) { await api('zmienKlase', { id: S.kid, nazwa: d.nazwa, kod: d.kod, otwarta: !!d.otwarta }, tokT()); await openClass(S.kid, 'Ustawienia zapisane.'); },
+  async saveList(d, f) {
+    const { words } = parse(d.text);
+    if (!words.length) throw new Error('Wpisz przynajmniej jedno słówko z tłumaczeniem, np. dog = pies.');
+    const klasy = [...f.querySelectorAll('[name=klasy]:checked')].map(x => x.value);
+    await api('zapiszListe', { id: S.list.id, tytul: d.tytul, jezyk: d.jezyk, slowa: words, klasy }, tokT());
+    await loadPanel(); go('panel', { tab: 'listy' }); say(klasy.length ? 'Lista zapisana. Uczniowie już ją widzą.' : 'Lista zapisana. Przypisz ją do klasy, żeby uczniowie ją zobaczyli.', true); draw();
+  },
+  async pass(d) { const r = await api('zmienHaslo', d, tokT()); T.token = r.token; try { sessionStorage.setItem('ts3_n', r.token); } catch {} say('Hasło zmienione.', true); draw(); },
+  async type(d) { if (R.done) return; R.typed = d.t; if (!d.t.trim()) return; R.good1 = right(d.t, R.q[R.i].w[0]); R.done = true; mark(R.good1); draw('next'); },
+  async sentence(d) {
+    const w = S.w, has = d.zd.toLowerCase().includes(norm(w[0]).split(' ')[0].slice(0, Math.max(3, norm(w[0]).split(' ')[0].length - 2)));
+    if (!has && !S.warned) { S.warned = true; throw new Error('Nie widzę tu słówka „' + w[0] + '”. Popraw zdanie albo wyślij jeszcze raz, jeśli tak ma być.'); }
+    const e = await enqueue('zdanie', { lista: S.lid, slowo: w[0], zdanie: d.zd });
+    newSentence(); say(e ? 'Zdanie zapisane na tym urządzeniu. Wyśle się, gdy wróci internet.' : 'Zdanie wysłane do nauczyciela.', !e); draw('zd');
+  }
+};
+function newSentence() { const l = cur(), a = l.slowa.filter(w => w !== S.w); S = { view: 'say', lid: S.lid, w: shuffle(a.length ? a : l.slowa)[0] }; }
 
-    async function syncProgress(st) {
-      persist();
-      if (!currentSession || !endpointUrl) return;
-      const payload = {
-        action: 'save_progress',
-        class_code: currentSession.classCode,
-        student_nick: currentSession.nick,
-        visits: st.visits,
-        exercises_done: st.exercisesDone,
-        correct_count: st.correctCount,
-        gap_score: st.gapScore,
-        ai_count: st.aiCount,
-        ai_score_sum: st.aiScoreSum,
-        last_sentence: st.lastSentence,
-        sm2: st.sm2,
-        error_inbox: st.errorInbox
-      };
-      try {
-        await sendPayload(payload);
-      } catch (e) {
-        enqueue(payload);
-      }
-      updateSync();
-    }
+const ACTS = {
+  who(b) { S = { view: 'door', who: b.dataset.v, ...(b.dataset.keep ? { kod: S.kod, nick: S.nick } : {}) }; say(null); draw(); },
+  reg(b) { S = { view: 'door', who: 'n', reg: !!b.dataset.v }; say(null); draw(); },
+  async logout() { finish(); if (U && queue().length) await Promise.race([flush(), wait(4000)]); const who = T ? 'n' : 'u'; logout(); go('door', { who }); },
+  home() { go('home'); }, set(b) { go('set', { lid: b.dataset.v }); },
+  async refresh() { await loadStudent(U.token); draw(); },
+  async flush() { const e = await flush(); if (e) throw e; },
+  play(b) { if (b.dataset.v === 'zdania') { newSentence(); say(null); draw('zd'); } else play(b.dataset.v); },
+  stop() { finish(); go('set', { lid: S.lid }); },
+  flip() { R.open = true; draw('next'); },
+  ans(b) { mark(b.dataset.v === '1'); next(); },
+  pick(b) { const q = R.q[R.i]; R.pick = +b.dataset.v; R.good1 = q.opts[R.pick] === q.ok; R.done = true; mark(R.good1); draw('next'); },
+  giveup() { R.good1 = false; R.done = true; mark(false); draw('next'); },
+  next, listen() { speak(R.q[R.i].w[0]); },
+  otherWord() { newSentence(); say(null); draw('zd'); },
+  async tab(b) { await loadPanel(); go('panel', { tab: b.dataset.v }); },
+  async class(b) { S.sel = ''; await openClass(b.dataset.v); },
+  async reclass() { await openClass(S.kid); },
+  newList() { go('edit', { list: { tytul: '', text: '', jezyk: 'en-GB', klasy: T.klasy.length === 1 ? [T.klasy[0].id] : [] } }); },
+  async editList(b) { const { lista } = await api('lista', { id: b.dataset.v }, tokT()); go('edit', { list: { ...lista, text: lista.slowa.map(w => w.join(w.some(x => x.includes('=')) ? '\t' : ' = ')).join('\n') } }); },
+  async delList() { await api('usunListe', { id: S.list.id }, tokT()); await loadPanel(); go('panel', { tab: 'listy' }); },
+  async delClass() { await api('usunKlase', { id: S.kid }, tokT()); await loadPanel(); go('panel'); },
+  async pupil(b) { const kid = S.kid, P = await api('uczen', { id: b.dataset.v }, tokT()); go('pupil', { P, kid }); },
+  async newPin() { const r = await api('nowyPin', { id: S.P.uczen.id }, tokT()); say('Nowy PIN: ' + r.pin, true); draw(); },
+  async delPupil() { await api('usunUcznia', { id: S.P.uczen.id }, tokT()); await openClass(S.kid, 'Uczeń usunięty.'); },
+  async copy() { try { await navigator.clipboard.writeText(classLink(S.K.klasa.kod)); say('Link skopiowany. Wyślij go klasie, kod wpisze się sam.', true); } catch { say('Nie udało się skopiować. Zaznacz link i skopiuj go ręcznie.'); } draw(); },
+  csv() {
+    if (window.DEMO) { say('Plik pobierzesz w prawdziwej wersji. W tym podglądzie pobieranie jest wyłączone.'); draw(); return; }
+    const ids = T.listy.filter(l => l.klasy.includes(S.kid) && (!S.sel || l.id === S.sel)).map(l => l.id);
+    const rows = [['Nick', 'Opanowane', 'Odpowiedzi', 'Dobre', 'Ostatnio'], ...classRows(S.K, ids).map(r => [r.u.nick, r.opan, r.odp, r.pop, r.ost ? new Date(r.ost).toLocaleString('pl-PL') : ''])];
+    const cell = v => { v = String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv' })); a.download = 'wyniki_' + S.K.klasa.kod + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+};
 
-    async function loginStudent(rawC, rawN) {
-      const err = document.getElementById('auth-error');
-      const notice = document.getElementById('global-notice');
-      const btn = document.querySelector('#student-login-form button[type="submit"]');
-      err.hidden = true;
-      notice.hidden = true;
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  if (b.dataset.sure && !b.dataset.armed) { b.dataset.armed = 1; const o = b.textContent; b.textContent = b.dataset.sure; setTimeout(() => { if (b.isConnected && b.dataset.armed && !b.disabled) { delete b.dataset.armed; b.textContent = o; } }, 5000); return; }
+  const f = ACTS[b.dataset.a];
+  if (f.constructor.name === 'AsyncFunction') run(b, () => f(b)); else f(b);
+});
+app.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target; if ($('err')) $('err').hidden = true;
+  const b = f.querySelector('button.main'); if (b && b.disabled) return;
+  const d = Object.fromEntries(new FormData(f));
+  if (f.dataset.f === 'type') { FORMS.type(d); return; }
+  run(b, () => FORMS[f.dataset.f](d, f)).then(() => { if (b && b.isConnected && b.disabled) { b.disabled = false; } });
+});
+app.addEventListener('input', e => { if (e.target.id === 'l-text') { S.list.text = e.target.value; $('preview').innerHTML = val(preview(parse(e.target.value))); } });
+app.addEventListener('change', async e => {
+  if (e.target.id === 'selList') { S.sel = e.target.value; draw('selList'); }
+  if (e.target.id === 'l-file' && e.target.files[0]) {
+    const box = $('err'), t = $('l-text'), f = e.target.files[0];
+    try { const x = await readFile(f); t.value = (t.value.trim() ? t.value.trimEnd() + '\n' : '') + x; t.dispatchEvent(new Event('input', { bubbles: true })); if (!$('l-tytul').value) $('l-tytul').value = f.name.replace(/\.\w+$/, ''); box.hidden = true; }
+    catch (er) { box.textContent = er.message; box.hidden = false; }
+    e.target.value = '';
+  }
+});
+addEventListener('beforeunload', e => { if (U && queue().length) e.preventDefault(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && R && R.log.length && U) finish(); });
 
-      const code = normClass(rawC);
-      const nick = normNick(rawN);
-      if (code.length < 2 || nick.length < 2) {
-        err.textContent = 'Podaj poprawny kod klasy i nick (min. 2 znaki).';
-        err.hidden = false;
-        return;
-      }
-
-      if (btn) { btn.disabled = true; btn.textContent = 'Łączenie...'; }
-
-      let serverNote = '';
-      try {
-        const cls = ensureClass(code);
-        if (endpointUrl) {
-          try {
-            const url = `${endpointUrl}?action=student_pack&class_code=${encodeURIComponent(code)}&nick=${encodeURIComponent(nick)}`;
-            const r = await fetch(url, { cache: 'no-store' });
-            const txt = await r.text();
-            const d = JSON.parse(txt);
-            if (d && d.ok) {
-              cls.className = d.className || cls.className;
-              if (Array.isArray(d.words) && d.words.length) cls.words = d.words;
-            } else {
-              serverNote = (d && d.error) ? d.error : 'Kod klasy niepotwierdzony w arkuszu';
-            }
-          } catch (e) {
-            serverNote = 'Brak połączenia z arkuszem (tryb lokalny)';
-          }
-        }
-
-        const st = ensureStudent(code, nick);
-        st.visits = (Number(st.visits) || 0) + 1;
-        currentSession = { classCode: code, nick };
-        currentView = 'dashboard';
-        safeSet(STORAGE_KEYS.SESSION, JSON.stringify(currentSession));
-        persist();
-        render();
-
-        if (serverNote) {
-          notice.textContent = `${serverNote} — otwarto widok ucznia lokalnie.`;
-          notice.hidden = false;
-        }
-        syncProgress(st);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Wejdź do klasy'; }
-      }
-    }
-
-    function renderSm2(cls, st) {
-      const w = cls.words[0];
-      const area = document.getElementById('sm2-card-area');
-      if (!w) { area.innerHTML = '<p class="muted">Brak słówek.</p>'; return; }
-      area.innerHTML = `<h3>${escapeHtml(w.en)}</h3><div class="muted">${escapeHtml(w.pl)} &middot; ${escapeHtml(w.collocation || '')}</div>
-        <div class="row" style="margin-top:12px;">
-          <button type="button" class="primary" id="sm2-ok">Znam / Powtórzone</button>
-        </div>`;
-      document.getElementById('sm2-ok').onclick = () => {
-        st.exercisesDone += 1;
-        st.correctCount += 1;
-        syncProgress(st);
-        renderDashboard();
-      };
-    }
-
-    function renderGaps(cls, st) {
-      const set = cls.gapSets[0] || DEFAULT_GAP_SETS[0];
-      const area = document.getElementById('gaps-area');
-      area.innerHTML = `<div>${set.words.map(w => `<button type="button" class="word-chip ${selectedGapWord===w?'selected':''}" data-w="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('')}</div>
-        ${set.sentences.map((s, i) => `<p><strong>${i+1}.</strong> ${escapeHtml(s).replace('___', `<u>${escapeHtml(gapChoices[i] || '___')}</u>`)}</p>`).join('')}
-        <div class="row"><button type="button" class="primary" id="gaps-check">Sprawdź</button><button type="button" id="gaps-reset">Wyczyść</button></div>`;
-      area.querySelectorAll('.word-chip').forEach(b => b.onclick = () => {
-        const w = b.dataset.w;
-        const idx = gapChoices.findIndex(x => !x);
-        if (idx !== -1 && !gapChoices.includes(w)) gapChoices[idx] = w;
-        renderGaps(cls, st);
-      });
-      document.getElementById('gaps-check').onclick = () => {
-        let sc = 0;
-        set.answers.forEach((a, i) => { if ((gapChoices[i] || '').toLowerCase() === a.toLowerCase()) sc += 1; });
-        st.gapScore = Math.max(st.gapScore, sc);
-        st.exercisesDone += 1;
-        syncProgress(st);
-        alert(`Wynik: ${sc}/5. Dystraktory: ${set.distractors.join(', ')}`);
-      };
-      document.getElementById('gaps-reset').onclick = () => { gapChoices = [null,null,null,null,null]; renderGaps(cls, st); };
-    }
-
-    function renderInbox(st) {
-      const items = (st.errorInbox || []).filter(x => !x.fixed);
-      const area = document.getElementById('inbox-area');
-      area.innerHTML = items.length
-        ? items.map((it, i) => `<p>${escapeHtml(it.word)}: ${escapeHtml(it.text)} <button type="button" class="small" data-i="${i}">Poprawione</button></p>`).join('')
-        : '<p class="muted">Brak błędów do poprawy.</p>';
-      area.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
-        items[Number(b.dataset.i)].fixed = true;
-        syncProgress(st);
-        renderDashboard();
-      });
-    }
-
-    function renderDashboard() {
-      const cls = ensureClass(currentSession.classCode);
-      const st = ensureStudent(currentSession.classCode, currentSession.nick);
-      document.getElementById('student-greeting').textContent = `Cześć, ${st.nick} (${cls.className})`;
-      document.getElementById('student-stats-line').textContent = `Wejścia: ${st.visits} · Ćwiczenia: ${st.exercisesDone} · Luki: ${st.gapScore}/5`;
-      document.getElementById('inbox-count').textContent = String((st.errorInbox || []).filter(x => !x.fixed).length);
-      document.getElementById('ai-word-select').innerHTML = cls.words.map(w => `<option value="${escapeHtml(w.en)}">${escapeHtml(w.en)} — ${escapeHtml(w.pl)}</option>`).join('');
-      document.getElementById('mode-sm2').hidden = currentMode !== 'sm2';
-      document.getElementById('mode-gaps').hidden = currentMode !== 'gaps';
-      document.getElementById('mode-ai').hidden = currentMode !== 'ai';
-      document.getElementById('mode-inbox').hidden = currentMode !== 'inbox';
-      renderSm2(cls, st);
-      renderGaps(cls, st);
-      renderInbox(st);
-    }
-
-    async function loginTeacher(id, pin) {
-      const err = document.getElementById('teacher-error');
-      err.hidden = true;
-      if (endpointUrl) {
-        const r = await fetch(`${endpointUrl}?action=teacher_dashboard&teacher_id=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
-        const d = await r.json();
-        if (!d || !d.ok) {
-          err.textContent = (d && d.error) || 'Błąd logowania.';
-          err.hidden = false;
-          return;
-        }
-        teacherAuth = { id, pin, label: d.teacherLabel };
-        (d.classes || []).forEach(c => {
-          const code = normClass(c.class_code);
-          const cls = ensureClass(code, c.class_name);
-          cls.words = (d.words || []).filter(w => normClass(w.class_code) === code);
-          cls.students = {};
-          (d.progress || []).filter(p => normClass(p.class_code) === code).forEach(p => {
-            cls.students[p.student_nick] = {
-              nick: p.student_nick,
-              visits: +p.visits||0,
-              exercisesDone: +p.exercises_done||0,
-              gapScore: +p.gap_score||0,
-              aiCount: +p.ai_count||0,
-              aiScoreSum: +p.ai_score_sum||0,
-              lastSentence: p.last_sentence||''
-            };
-          });
-        });
-        selectedTeacherClass = Object.keys(appState.classes)[0] || '';
-      } else {
-        teacherAuth = { id, pin, label: id };
-        selectedTeacherClass = Object.keys(appState.classes)[0] || '';
-      }
-      document.getElementById('teacher-login-box').hidden = true;
-      document.getElementById('teacher-dashboard-box').hidden = false;
-      renderTeacher();
-    }
-
-    function renderTeacher() {
-      const codes = Object.keys(appState.classes);
-      document.getElementById('teacher-title').textContent = `Panel: ${teacherAuth?.label || ''}`;
-      document.getElementById('teacher-classes-summary').textContent = `Klasy: ${codes.join(', ') || 'brak'}`;
-      const sel = document.getElementById('teacher-class-select');
-      sel.innerHTML = codes.map(c => `<option value="${escapeHtml(c)}" ${c===selectedTeacherClass?'selected':''}>${escapeHtml(c)}</option>`).join('');
-      const cls = appState.classes[selectedTeacherClass];
-      document.getElementById('teacher-words-list').innerHTML = cls
-        ? `<table><tr><th>EN</th><th>PL</th></tr>${cls.words.map(w=>`<tr><td>${escapeHtml(w.en)}</td><td>${escapeHtml(w.pl)}</td></tr>`).join('')}</table>`
-        : '';
-      const sts = cls ? Object.values(cls.students || {}) : [];
-      document.getElementById('teacher-progress-table').innerHTML =
-        `<table><tr><th>Nick</th><th>Wejścia</th><th>Ćwiczenia</th><th>Luki</th><th>Ostatnie zdanie</th></tr>${sts.map(s=>`<tr><td>${escapeHtml(s.nick)}</td><td>${s.visits}</td><td>${s.exercisesDone}</td><td>${s.gapScore}/5</td><td>${escapeHtml(s.lastSentence||'')}</td></tr>`).join('')}</table>`;
-    }
-
-    function render() {
-      document.getElementById('view-login').hidden = currentView !== 'login';
-      document.getElementById('view-dashboard').hidden = currentView !== 'dashboard';
-      document.getElementById('view-teacher').hidden = currentView !== 'teacher';
-      document.getElementById('btn-logout').hidden = !currentSession;
-      updateSync();
-      if (currentView === 'dashboard' && currentSession) renderDashboard();
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('endpoint-url-input').value = endpointUrl;
-      document.getElementById('btn-open-endpoint').onclick = () => { const p = document.getElementById('panel-endpoint'); p.hidden = !p.hidden; };
-      document.getElementById('btn-close-endpoint').onclick = () => { document.getElementById('panel-endpoint').hidden = true; };
-      document.getElementById('btn-save-endpoint').onclick = () => {
-        endpointUrl = document.getElementById('endpoint-url-input').value.trim();
-        safeSet(STORAGE_KEYS.ENDPOINT, endpointUrl);
-        updateSync();
-      };
-      document.getElementById('btn-flush-queue').onclick = flushQueue;
-      document.getElementById('student-login-form').onsubmit = (e) => {
-        e.preventDefault();
-        loginStudent(document.getElementById('student-class-input').value, document.getElementById('student-nick-input').value);
-      };
-      document.getElementById('btn-logout').onclick = () => { currentSession = null; currentView = 'login'; safeRemove(STORAGE_KEYS.SESSION); render(); };
-      document.querySelectorAll('.tabs button[data-mode]').forEach(b => b.onclick = () => {
-        currentMode = b.dataset.mode;
-        document.querySelectorAll('.tabs button[data-mode]').forEach(x => x.classList.toggle('active', x===b));
-        renderDashboard();
-      });
-      document.getElementById('btn-check-ai').onclick = () => {
-        if (!currentSession) return;
-        const st = ensureStudent(currentSession.classCode, currentSession.nick);
-        const word = document.getElementById('ai-word-select').value;
-        const text = document.getElementById('ai-input').value.trim();
-        if (!text) return;
-        const ok = text.toLowerCase().includes(word.toLowerCase());
-        st.aiCount += 1;
-        st.aiScoreSum += ok ? 3 : 1;
-        st.exercisesDone += 1;
-        st.lastSentence = text;
-        if (!ok) st.errorInbox.unshift({ word, text, fixed: false });
-        syncProgress(st);
-        document.getElementById('ai-feedback').innerHTML = `<div class="banner ${ok?'ok':'warn'}">${ok?'OK — użyto słówka.':'Sprawdź, czy użyto wymaganego słówka.'}</div>`;
-        renderDashboard();
-      };
-      document.getElementById('btn-open-teacher').onclick = () => { currentView = 'teacher'; render(); };
-      document.getElementById('btn-back-to-student').onclick = () => { currentView = currentSession ? 'dashboard' : 'login'; render(); };
-      document.getElementById('teacher-login-form').onsubmit = (e) => {
-        e.preventDefault();
-        loginTeacher(document.getElementById('teacher-id-input').value.trim(), document.getElementById('teacher-pin-input').value.trim());
-      };
-      document.getElementById('teacher-class-select').onchange = (e) => { selectedTeacherClass = e.target.value; renderTeacher(); };
-      document.getElementById('btn-teacher-refresh').onclick = () => teacherAuth && loginTeacher(teacherAuth.id, teacherAuth.pin);
-      document.getElementById('btn-teacher-logout').onclick = () => {
-        teacherAuth = null;
-        document.getElementById('teacher-dashboard-box').hidden = true;
-        document.getElementById('teacher-login-box').hidden = false;
-        currentView = 'login';
-        render();
-      };
-      document.getElementById('btn-teacher-csv').onclick = () => {
-        const cls = appState.classes[selectedTeacherClass]; if (!cls) return;
-        const rows = [['nick','visits','exercises','gap_score','last_sentence'], ...Object.values(cls.students||{}).map(s=>[s.nick,s.visits,s.exercisesDone,s.gapScore,s.lastSentence])];
-        const blob = new Blob(['\uFEFF' + rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `postepy_${selectedTeacherClass}.csv`; a.click();
-      };
-      document.getElementById('teacher-add-word-form').onsubmit = async (e) => {
-        e.preventDefault();
-        if (!teacherAuth || !selectedTeacherClass) return;
-        const payload = {
-          action: 'add_word',
-          teacher_id: teacherAuth.id,
-          pin: teacherAuth.pin,
-          class_code: selectedTeacherClass,
-          en: document.getElementById('w-en').value.trim(),
-          pl: document.getElementById('w-pl').value.trim(),
-          pos: document.getElementById('w-pos').value.trim(),
-          collocation: document.getElementById('w-col').value.trim(),
-          register: document.getElementById('w-reg').value.trim(),
-          pitfall: document.getElementById('w-pit').value.trim(),
-          example: document.getElementById('w-ex').value.trim()
-        };
-        ensureClass(selectedTeacherClass).words.push({ ...payload, word_id: 'w_' + Date.now() });
-        persist();
-        e.target.reset();
-        renderTeacher();
-        if (endpointUrl) {
-          try {
-            await sendPayload(payload);
-          } catch (err) {
-            enqueue(payload);
-          }
-        }
-      };
-      render();
-    });
-  </script>
+/* ---------- start ---------- */
+async function boot() {
+  let kod = ''; try { kod = decodeURIComponent(location.hash.slice(1)); } catch {} if (/^[\p{L}\d_-]{4,20}$/u.test(kod)) S.kod = kod;
+  let n = null; try { n = sessionStorage.getItem('ts3_n'); } catch {}
+  const u = store.get('uczen');
+  if (!window.DEMO && (n || u)) {
+    S.view = 'load'; draw();
+    try {
+      if (n) { setT(n, ''); await loadPanel(); go('panel'); } else { await loadStudent(u); go('home'); flush(); }
+      return;
+    } catch (e) { const who = n ? 'n' : 'u'; if (e.kod === 'SESJA') logout(); else T = U = null; S = { view: 'door', who }; say(e.message); }
+  }
+  draw();
+}
+window.TS = { go, login: (f, d) => FORMS[f](d) };
+boot();
+}
+</script>
 </body>
 </html>
