@@ -74,6 +74,17 @@ button.set{display:grid;gap:12px;text-align:left;padding:18px;font-weight:400;bo
 .opts .good{background:var(--okbg);border-color:var(--ok);color:var(--ok);opacity:1}.opts .wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad);opacity:1}
 .lv{display:inline-flex;gap:3px;vertical-align:middle}.lv i{width:9px;height:9px;border-radius:50%;background:var(--line)}.lv i.on{background:var(--main)}
 
+/* nagrody */
+.stairs{display:block;width:100%;max-width:560px;height:auto}.stairs .hero1{transition:transform 1.2s cubic-bezier(.3,1.3,.5,1)}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:18px 10px}.stk figure{margin:0;text-align:center;font-size:14px;line-height:1.3}.stk svg{width:88px;height:88px;display:block;margin:0 auto 4px}.stk b{display:block}
+.stk .off svg{filter:grayscale(1);opacity:.28}
+.shelf{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.shelf svg{width:58px;height:58px}
+.pop svg{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+.stars{display:flex;gap:6px}.stars svg{width:46px;height:46px}
+.cheer{font-size:20px;font-weight:700}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.conf i{position:absolute;top:-24px;width:11px;height:17px;border-radius:2px;animation:fall 2.8s ease-in forwards}@keyframes fall{to{transform:translateY(112vh) rotate(740deg)}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}}
+
 /* nauczyciel */
 .invite{background:var(--sun);color:#211a44;border-radius:18px;padding:20px 24px;display:grid;gap:6px}.invite strong{font-size:clamp(34px,7vw,56px);line-height:1.1;overflow-wrap:anywhere}.invite button{background:#211a44;color:#fff;border-color:#211a44}.invite #link{overflow-wrap:anywhere}
 .tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:24px}
@@ -148,6 +159,8 @@ function draw(focus) {
   document.title = 'Trener słownictwa';
   app.innerHTML = val((VIEWS[S.view] || VIEWS.door)());
   if (focus && $(focus)) $(focus).focus();
+  const w = app.querySelector('.hero1[data-to]');
+  if (w) { w.getBoundingClientRect(); w.style.transform = w.dataset.to; if (R) R.from = Math.min(R.now, R.from); }
 }
 function go(view, extra = {}) { S = { ...extra, view }; say(null); draw(); scrollTo(0, 0); }
 
@@ -203,15 +216,15 @@ const VIEWS = {
 
   /* uczeń */
   home() {
-    return h`${top_(U.nick + ', ' + U.klasa)}<main class="wrap stack"><h1>Co dziś ćwiczysz?</h1>${pending()}${noteHtml()}
-      ${U.listy.length ? h`<div class="sets">${U.listy.map(l => { const c = counts(l); return h`<button class="set" data-a="set" data-v="${l.id}"><span><h3>${l.tytul}</h3><span class="dim small">${slowek(l.slowa.length)}${c.due ? ', do powtórki ' + c.due : ''}</span></span><span><span class="meter" style="display:block"><i style="width:${c.done / l.slowa.length * 100}%"></i></span><span class="small">Opanowane: ${c.done} z ${l.slowa.length}</span></span></button>`; })}</div>`
+    return h`${top_(U.nick + ', ' + U.klasa)}<main class="wrap stack"><h1>Co dziś ćwiczysz?</h1>${pending()}${noteHtml()}${U.listy.length ? shelf() : ''}
+      ${U.listy.length ? h`<div class="sets">${U.listy.map(l => { const c = counts(l); return h`<button class="set" data-a="set" data-v="${l.id}"><span><h3>${l.tytul}</h3><span class="dim small">${slowek(l.slowa.length)}${c.due ? ', do powtórki ' + c.due : ''}</span></span><span><span class="meter" style="display:block"><i style="width:${climb(l)}%"></i></span><span class="small"><b>${climb(l)}%</b> drogi na szczyt, opanowane ${c.done} z ${l.slowa.length}</span></span></button>`; })}</div>`
         : h`<p>Nauczyciel nie dodał jeszcze żadnej listy do Twojej klasy.</p>`}
       <div><button data-a="refresh">Odśwież listy</button></div></main>`;
   },
   set() {
     const l = cur(), c = counts(l), gaps = l.slowa.filter(gapOf).length;
     return h`${top_(U.nick)}<main class="wrap stack"><div><button class="link" data-a="home">Wszystkie listy</button><h1>${l.tytul}</h1></div>${pending()}
-      <p>Opanowane: ${c.done} z ${l.slowa.length}. Słówko jest opanowane, gdy pamiętasz je w kilku powtórkach rozłożonych w czasie.</p>
+      ${stairs(climb(l))}<p>${climb(l) >= 100 ? 'Jesteś na szczycie! Wracaj na powtórki, żeby słówka zostały w pamięci.' : 'Każda dobra odpowiedź to krok w górę. Na szczycie każde słówko masz trafione co najmniej 3 razy.'} Opanowane na dłużej: ${c.done} z ${l.slowa.length}.</p>
       <div class="modes">
         <button data-a="play" data-v="fiszki"><b>Fiszki</b><span class="dim small">Odwróć i oceń, czy umiesz</span></button>
         <button data-a="play" data-v="wybor"><b>Wybór</b><span class="dim small">Znajdź dobre tłumaczenie</span></button>
@@ -225,8 +238,12 @@ const VIEWS = {
   play() {
     const l = cur(), q = R.q[R.i], w = q && q.w;
     const head = h`<div class="row"><button class="link" data-a="stop">Zakończ</button><div class="meter" style="flex:1"><i style="width:${R.i / R.q.length * 100}%"></i></div><span class="small">${Math.min(R.i + 1, R.q.length)} z ${R.q.length}</span></div>`;
-    if (!q) return h`${top_(U.nick)}<main class="wrap"><div class="play"><h1>${R.good} z ${R.first} za pierwszym razem</h1>
-      ${R.miss.length ? h`<div class="box"><h3>Jeszcze raz obejrzyj</h3>${R.miss.map(m => h`<p><b>${m[0]}</b>: ${m[1]}</p>`)}</div>` : h`<p>Bez ani jednej pomyłki.</p>`}
+    if (!q) return h`${top_(U.nick)}<main class="wrap"><div class="play">${R.fresh.length || R.good === R.first ? confetti() : ''}
+      <div class="stars" role="img" aria-label="${R.stars} z 3 gwiazdek">${[1, 2, 3].map(i => star(i <= R.stars))}</div>
+      <h1>${R.good === R.first ? 'Bezbłędnie!' : R.stars === 2 ? 'Świetna robota!' : 'Runda zaliczona!'}</h1><p>${R.good} z ${R.first} za pierwszym razem.${R.now > R.from ? ' Wchodzisz wyżej: z ' + R.from + '% na ' + R.now + '%.' : ''}</p>
+      ${R.fresh.length ? h`<div class="box stack"><h3>${R.fresh.length > 1 ? 'Nowe naklejki do kolekcji' : 'Nowa naklejka do kolekcji'}</h3><div class="stk pop">${R.fresh.map(x => sticker(x, true))}</div></div>` : ''}
+      ${stairs(R.now, R.from)}
+      ${R.miss.length ? h`<div class="box"><h3>Jeszcze raz obejrzyj</h3>${R.miss.map(m => h`<p><b>${m[0]}</b>: ${m[1]}</p>`)}</div>` : ''}
       ${pending()}<div class="row"><button class="main" data-a="play" data-v="${R.mode === 'bledy' && !counts(l).bad ? 'fiszki' : R.mode}" id="next">Następna runda</button><button data-a="set" data-v="${l.id}">Wróć do listy</button></div></div></main>`;
     const listen = h`<button data-a="listen" type="button">Posłuchaj</button>`;
     let body;
@@ -238,13 +255,19 @@ const VIEWS = {
     else body = h`<div class="card"><strong>${w[1]}</strong>${w[2] ? h`<span>${gapOf(w) || ''}</span>` : ''}</div>
       <form data-f="type" class="stack"><label><span>Napisz po ${ { 'en-GB': 'angielsku', 'de-DE': 'niemiecku', 'es-ES': 'hiszpańsku', 'fr-FR': 'francusku', 'it-IT': 'włosku' }[l.jezyk] || 'angielsku' }</span><input id="typed" name="t" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${R.typed || ''}" ${R.done ? 'readonly' : ''}></label>${R.done ? '' : h`<div class="row"><button class="main">Sprawdź</button><button type="button" data-a="giveup">Nie wiem</button></div>`}</form>`;
     return h`${top_(U.nick)}<main class="wrap"><div class="play">${head}${body}
-      ${R.done ? h`<p class="msg ${R.good1 ? 'ok' : ''}" role="status">${R.good1 ? 'Dobrze!' : 'Poprawnie: '}${R.good1 ? '' : h`<b>${w[0]}</b> = ${w[1]}`}</p><div class="row"><button class="main" data-a="next" id="next">Dalej</button>${listen}</div>` : ''}</div></main>`;
+      ${R.done ? h`<p class="msg ${R.good1 ? 'ok' : ''}" role="status">${R.good1 ? h`<span class="cheer">${R.cheer}</span>` : 'Poprawnie: '}${R.good1 ? '' : h`<b>${w[0]}</b> = ${w[1]}`}</p><div class="row"><button class="main" data-a="next" id="next">Dalej</button>${listen}</div>` : ''}</div></main>`;
   },
   say() {
     const l = cur(), w = S.w;
     return h`${top_(U.nick)}<main class="wrap"><div class="play"><button class="link" data-a="set" data-v="${l.id}" style="justify-self:start">Wróć do listy</button>
       <div class="card"><strong>${w[0]}</strong><span>${w[1]}</span></div>
       <form data-f="sentence" class="stack"><label><span>Ułóż zdanie z tym słówkiem. Przeczyta je Twój nauczyciel.</span><textarea id="zd" name="zd" rows="3" maxlength="400" required></textarea></label>${err}${noteHtml()}<div class="row"><button class="main">Wyślij</button><button type="button" data-a="otherWord">Inne słówko</button></div></form></div></main>`;
+  },
+
+  stickers() {
+    const have = earned(), st = stats(U.listy);
+    return h`${top_(U.nick)}<main class="wrap stack"><div><button class="link" data-a="home">Wszystkie listy</button><h1>Moje naklejki</h1><p>Masz ${have.size} z ${STICKERS.length}.</p></div>
+      ${Object.entries(FAM).map(([f, d]) => h`<section class="stack"><div><h2>${d.name}</h2><p class="dim">${d.what}: ${st[f]}</p></div><div class="stk">${STICKERS.filter(x => x.f === f).map(x => sticker(x, have.has(x.id)))}</div></section>`)}</main>`;
   },
 
   /* nauczyciel */
@@ -293,7 +316,7 @@ to achieve = osiągnąć">${l.text}</textarea></label>
   },
   pupil() {
     const P = S.P;
-    return h`${topT()}<main class="wrap stack"><div><button class="link" data-a="class" data-v="${S.kid}">Wróć do klasy</button><h1>${P.uczen.nick}</h1></div>${noteHtml()}${err}
+    return h`${topT()}<main class="wrap stack"><div><button class="link" data-a="class" data-v="${S.kid}">Wróć do klasy</button><h1>${P.uczen.nick}</h1></div>${noteHtml()}${err}${P.postepy.length ? pupilStickers(P) : ''}
       ${P.postepy.length ? P.postepy.map(p => h`<section class="stack"><h2>${p.tytul}</h2><p class="dim">Odpowiedzi: ${p.odp}, dobrze: ${p.odp ? Math.round(p.pop / p.odp * 100) : 0}%, ostatnio: ${when(p.ost)}</p><table><thead><tr><th>Słówko</th><th>Poziom</th><th class="n">Dobrze</th><th class="n">Źle</th></tr></thead><tbody>${p.slowa.map(w => { const s = p.stan[key(w[0])]; return h`<tr><td><b>${w[0]}</b> <span class="dim small">${w[1]}</span></td><td>${dots(s)}</td><td class="n">${s ? s[1] : 0}</td><td class="n">${s ? s[2] : 0}</td></tr>`; })}</tbody></table></section>`) : h`<p>Ten uczeń jeszcze nie ćwiczył.</p>`}
       ${P.zdania.length ? h`<section class="stack"><h2>Zdania ucznia</h2>${P.zdania.map(z => h`<p><b>${z.slowo}</b>, ${when(z.data)}<br>${z.zdanie}</p>`)}</section>` : ''}
       <div class="row"><button data-a="newPin" data-sure="Stary PIN przestanie działać. Zmienić?">Nowy PIN</button><button class="danger" data-a="delPupil" data-sure="Na pewno usunąć z wynikami?">Usuń ucznia</button></div></main>`;
@@ -304,11 +327,69 @@ const topT = () => top_(T.nazwa);
 const tabs = t => h`<div class="tabs">${[['klasy', 'Klasy'], ['listy', 'Listy słów'], ['konto', 'Konto']].map(([v, n]) => h`<button data-a="tab" data-v="${v}" aria-pressed="${v === t}">${n}</button>`)}</div>`;
 const kname = id => (T.klasy.find(k => k.id === id) || {}).nazwa || '';
 const dots = s => h`<span class="lv" role="img" aria-label="poziom ${s ? s[0] : 0} z 5">${[1, 2, 3, 4, 5].map(i => h`<i class="${s && s[0] >= i ? 'on' : ''}"></i>`)}</span>`;
-const pending = () => queue().length ? h`<p class="msg">Część wyników czeka na wysłanie. Nie zamykaj strony, wyślą się po powrocie internetu. <button class="link" data-a="flush">Wyślij teraz</button></p>` : '';
+const pending = () => queue().length && U.fail ? h`<p class="msg">Część wyników czeka na wysłanie. Nie zamykaj strony, wyślą się po powrocie internetu. <button class="link" data-a="flush">Wyślij teraz</button></p>` : '';
 const preview = p => h`<h3>${slowek(p.words.length)}${p.words.filter(w => w[2]).length ? ', w tym ' + p.words.filter(w => w[2]).length + ' z przykładem' : ''}</h3>${p.words.slice(0, 5).map(w => h`<p><b>${w[0]}</b>: ${w[1]}</p>`)}${p.words.length > 5 ? h`<p class="dim">i kolejne ${p.words.length - 5}</p>` : ''}${p.bad.length ? h`<p class="msg" style="margin-top:10px">Bez tłumaczenia, zostaną pominięte: ${p.bad.slice(0, 6).join(', ')}${p.bad.length > 6 ? ' i ' + (p.bad.length - 6) + ' więcej' : ''}</p>` : ''}${p.dup ? h`<p class="dim small">Powtórzone wpisy: ${p.dup}. Zostanie pierwszy z nich.</p>` : ''}`;
 function classRows(K, ids) {
   return K.uczniowie.map(u => { const m = K.wyniki.filter(r => r.u === u.id && ids.includes(r.l)), s = f => m.reduce((a, r) => a + r[f], 0); return { u, odp: s('odp'), pop: s('pop'), opan: s('opan'), ost: Math.max(0, ...m.map(r => r.ost)) }; });
 }
+
+/* ---------- nagrody: liczone z dobrych odpowiedzi, więc pomyłka niczego nie odbiera ---------- */
+const FAM = {
+  odp: { name: 'Gwiazdy', what: 'Dobre odpowiedzi', at: [1, 50, 200, 500, 1000], need: n => plural(n, 'dobra odpowiedź', 'dobre odpowiedzi', 'dobrych odpowiedzi'), t: ['Pierwszy krok', 'Rozgrzewka', 'Pełny gaz', 'Rakieta', 'Legenda'], c: ['#ffd23f', '#d98a00'] },
+  slowa: { name: 'Kolekcja słówek', what: 'Słówka trafione co najmniej 3 razy', at: [10, 25, 50, 100, 200], need: n => slowek(n), t: ['Garść słów', 'Kieszeń słów', 'Plecak słów', 'Skarbiec słów', 'Żywy słownik'], c: ['#cfe4ff', '#3f2bb8'] },
+  szczyt: { name: 'Szczyty', what: 'Listy ze 100% drogi', at: [1, 3, 6, 10, 20], need: n => plural(n, 'cała lista', 'całe listy', 'całych list'), t: ['Pierwszy szczyt', 'Trzy szczyty', 'Górski szlak', 'Korona gór', 'Dach świata'], c: ['#c9f2dc', '#0c6b45'] },
+  naprawa: { name: 'Naprawione błędy', what: 'Słówka, które się myliły, a teraz idą dobrze', at: [3, 10, 25, 50, 100], need: n => plural(n, 'naprawione słówko', 'naprawione słówka', 'naprawionych słówek'), t: ['Nie poddaję się', 'Łowca błędów', 'Złota rączka', 'Mechanik słów', 'Niezniszczalność'], c: ['#ffd0c4', '#c9452a'] }
+};
+const STICKERS = Object.entries(FAM).flatMap(([f, d]) => d.at.map((n, i) => ({ id: f + i, f, n, t: d.t[i] })));
+const steps = (words, stan) => words.reduce((a, w) => a + Math.min(3, (stan[key(w[0])] || [0, 0])[1]), 0);
+const climb = l => l.slowa.length ? Math.floor(steps(l.slowa, l.stan) / (3 * l.slowa.length) * 100) : 0;
+function stats(listy) {
+  const r = { odp: 0, slowa: 0, szczyt: 0, naprawa: 0 };
+  listy.forEach(l => {
+    l.slowa.forEach(w => { const s = l.stan[key(w[0])]; if (!s) return; r.odp += s[1]; if (s[1] >= 3) { r.slowa++; if (s[2]) r.naprawa++; } });
+    if (l.slowa.length && steps(l.slowa, l.stan) === 3 * l.slowa.length) r.szczyt++;
+  });
+  return r;
+}
+const reached = listy => { const st = stats(listy); return STICKERS.filter(x => st[x.f] >= x.n).map(x => x.id); };
+function earned() { // raz zdobyta naklejka zostaje na tym urządzeniu, nawet gdy nauczyciel zmieni listę
+  const all = new Set([...(store.get('nak_' + U.uid) || []), ...reached(U.listy)]);
+  store.set('nak_' + U.uid, [...all]); return all;
+}
+const svg = (box, cls, body) => new Raw('<svg viewBox="' + box + '" class="' + cls + '" aria-hidden="true">' + body + '</svg>');
+const starPath = (cx, cy, r) => 'M' + Array.from({ length: 10 }, (_, i) => { const a = Math.PI * (i / 5 - .5), q = i % 2 ? r * .47 : r; return (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1); }).join('L') + 'Z';
+const star = on => svg('0 0 50 50', '', '<path d="' + starPath(25, 27, 21) + '" stroke-width="4" stroke-linejoin="round" ' + (on ? 'fill="#ffd23f" stroke="#d98a00"' : 'fill="none" stroke="var(--line)"') + '/>');
+const ICON = {
+  odp: c => '<path d="' + starPath(50, 43, 21) + '" fill="' + c + '" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/>',
+  slowa: c => '<rect x="29" y="24" width="30" height="38" rx="5" fill="#fff" stroke="' + c + '" stroke-width="4" transform="rotate(-12 44 43)"/><rect x="42" y="24" width="30" height="38" rx="5" fill="' + c + '" transform="rotate(9 57 43)"/><path d="M50 38l14 2M49 46l10 1.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+  szczyt: c => '<path d="M22 62L44 28l11 16 6-7 17 25z" fill="' + c + '" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/><path d="M44 29l-7 11 6-2 4 4 4-3z" fill="#fff"/><path d="M44 28V13l12 5-12 5" fill="#ff6b4a" stroke="#211a44" stroke-width="2.5" stroke-linejoin="round"/>',
+  naprawa: c => '<g transform="rotate(-35 50 43)"><rect x="20" y="31" width="60" height="24" rx="12" fill="' + c + '"/><rect x="38" y="31" width="24" height="24" fill="#fff" opacity=".85"/><g fill="' + c + '"><circle cx="45" cy="38" r="2.4"/><circle cx="55" cy="38" r="2.4"/><circle cx="45" cy="48" r="2.4"/><circle cx="55" cy="48" r="2.4"/></g></g>'
+};
+const RIM = 'M' + Array.from({ length: 72 }, (_, i) => { const a = i / 36 * Math.PI, r = 43 + 2.6 * Math.cos(12 * a); return (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1); }).join('L') + 'Z';
+const medal = x => svg('0 0 100 100', '', '<path d="' + RIM + '" transform="translate(0 3)" fill="#211a44" opacity=".25"/><path d="' + RIM + '" fill="#fff" stroke="#c9c3e0" stroke-width="1.500"/><circle cx="50" cy="50" r="39" fill="' + FAM[x.f].c[0] + '"/>' + ICON[x.f](FAM[x.f].c[1]) + '<rect x="29" y="68" width="42" height="18" rx="9" fill="#211a44"/><text x="50" y="81.500" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Lexend,sans-serif">' + x.n + '</text>');
+const sticker = (x, on) => h`<figure class="${on ? '' : 'off'}">${medal(x)}<b>${x.t}</b><span class="dim">${on ? 'Zdobyta!' : FAM[x.f].need(x.n)}</span></figure>`;
+function shelf() {
+  const have = earned(), st = stats(U.listy), got = STICKERS.filter(x => have.has(x.id));
+  const next = STICKERS.filter(x => !have.has(x.id)).sort((a, b) => st[b.f] / b.n - st[a.f] / a.n)[0];
+  return h`<div class="box stack"><div class="row"><h3 style="margin-right:auto">Moje naklejki: ${got.length} z ${STICKERS.length}</h3><button data-a="stickers">Zobacz wszystkie</button></div>
+    ${got.length ? h`<div class="shelf">${got.slice(-8).map(medal)}</div>` : ''}
+    ${next ? h`<p>${got.length ? 'Następna' : 'Pierwsza'}: <b>${next.t}</b>. Masz ${st[next.f]} z ${next.n} (${FAM[next.f].what.toLowerCase()}).</p>` : h`<p>Masz komplet naklejek!</p>`}</div>`;
+}
+function pupilStickers(P) {
+  const ids = reached(P.postepy), got = STICKERS.filter(x => ids.includes(x.id));
+  return got.length ? h`<div><p class="dim">Zdobyte naklejki: ${got.length} z ${STICKERS.length}</p><div class="shelf">${got.map(medal)}</div></div>` : '';
+}
+function stairs(pct, from) {
+  const at = p => { const n = Math.min(10, Math.floor(p / 10)); return [18 + n * 44, 196 - n * 15]; }, [x, y] = at(pct), [x0, y0] = at(from ?? pct);
+  let b = '';
+  for (let i = 1; i <= 10; i++) b += '<rect x="' + (i * 44 - 4) + '" y="' + (196 - i * 15) + '" width="45" height="' + (i * 15 + 8) + '" fill="' + (pct >= i * 10 ? '#ffd23f' : 'var(--line)') + '"/>';
+  b += '<path d="M476 46V10l20 8-20 8" fill="#ff6b4a" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>';
+  // wędrująca fiszka
+  b += '<g class="hero1" ' + (from != null && x !== x0 ? 'data-to="translate(' + x + 'px,' + y + 'px)" ' : '') + 'style="transform:translate(' + x0 + 'px,' + y0 + 'px)"><path d="M-6 0v-9M6 0v-9" stroke="#211a44" stroke-width="4" stroke-linecap="round"/><rect x="-15" y="-42" width="30" height="34" rx="6" fill="#ff6b4a" stroke="#211a44" stroke-width="3"/><circle cx="-5" cy="-28" r="2.600" fill="#211a44"/><circle cx="6" cy="-28" r="2.600" fill="#211a44"/><path d="M-6 -20q6.500 6 13 0" fill="none" stroke="#211a44" stroke-width="3" stroke-linecap="round"/></g>';
+  return h`<div role="img" aria-label="Pokonane schodki: ${Math.min(10, Math.floor(pct / 10))} z 10">${svg('0 -8 500 212', 'stairs', b)}<p><b>${pct}%</b> drogi, schodek ${Math.min(10, Math.floor(pct / 10))} z 10</p></div>`;
+}
+const confetti = () => new Raw('<div class="conf" aria-hidden="true">' + Array.from({ length: 46 }, (_, i) => '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + ['#ffd23f', '#ff6b4a', '#a99bff', '#6fe0ae', '#cfe4ff'][i % 5] + ';animation-delay:' + (Math.random() * .9).toFixed(2) + 's"></i>').join('') + '</div>');
+const CHEER = ['Brawo!', 'Świetnie!', 'Tak jest!', 'Ekstra!', 'Super!', 'Dokładnie tak!', 'Pięknie!', 'Mistrzostwo!'];
 
 /* ---------- wczytywanie list ---------- */
 function parse(text) {
@@ -369,11 +450,13 @@ function ask(w) {
 }
 function play(mode) {
   const words = pickWords(cur(), mode);
-  R = { mode, i: 0, good: 0, first: words.length, miss: [], log: [], retry: new Set() };
+  R = { before: earned(), from: climb(cur()), run: 0, fresh: [], mode, i: 0, good: 0, first: words.length, miss: [], log: [], retry: new Set() };
   R.q = words.map(ask);
   S.view = 'play'; say(null); draw(mode === 'pisanie' || mode === 'bledy' ? 'typed' : 'next');
 }
 function mark(ok) {
+  R.run = ok ? R.run + 1 : 0;
+  R.cheer = CHEER[Math.floor(Math.random() * CHEER.length)] + (R.run >= 3 ? ' ' + R.run + ' z rzędu!' : '');
   const w = R.q[R.i].w, k = key(w[0]), l = cur();
   if (!R.retry.has(k)) { // liczy się pierwsza odpowiedź w rundzie
     R.log.push([w[0], ok ? 1 : 0]);
@@ -384,8 +467,14 @@ function mark(ok) {
 }
 function next() {
   R.i++; R.done = R.open = false; R.typed = ''; R.pick = -1;
-  if (R.i >= R.q.length) finish();
-  draw(R.q[R.i] && !R.q[R.i].opts && R.mode !== 'fiszki' ? 'typed' : 'next');
+  if (R.i >= R.q.length) {
+    const have = earned();
+    R.now = climb(cur()); R.fresh = STICKERS.filter(x => have.has(x.id) && !R.before.has(x.id));
+    R.stars = R.good === R.first ? 3 : R.good >= R.first * .6 ? 2 : 1;
+    finish();
+  }
+  if (!R.q[R.i]) { draw(); $('next').focus({ preventScroll: true }); scrollTo(0, 0); return; }
+  draw(!R.q[R.i].opts && R.mode !== 'fiszki' ? 'typed' : 'next');
 }
 const norm = s => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/\([^)]*\)/g, ' ').replace(/[.!?…]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(to|a|an|the)\s+(?=\S)/, '');
 const right = (t, w) => !!norm(t) && [w, ...w.split(/[\/;,]/)].some(x => norm(x) === norm(t));
@@ -410,7 +499,8 @@ function flush() {
       if (U !== u) break;
       setQ(queue().filter(x => x.d.paczka !== it.d.paczka));
     }
-    if (U && ((S.view === 'play' && R && !R.q[R.i]) || S.view === 'home' || S.view === 'set')) draw();
+    const was = U && U.fail; if (U) U.fail = !!e0;
+    if (U && (was || e0) && ((S.view === 'play' && R && !R.q[R.i]) || S.view === 'home' || S.view === 'set')) draw();
     return e0;
   })().finally(() => { flushing = null; });
 }
@@ -461,7 +551,7 @@ const ACTS = {
   who(b) { S = { view: 'door', who: b.dataset.v, ...(b.dataset.keep ? { kod: S.kod, nick: S.nick } : {}) }; say(null); draw(); },
   reg(b) { S = { view: 'door', who: 'n', reg: !!b.dataset.v }; say(null); draw(); },
   async logout() { finish(); if (U && queue().length) await Promise.race([flush(), wait(4000)]); const who = T ? 'n' : 'u'; logout(); go('door', { who }); },
-  home() { go('home'); }, set(b) { go('set', { lid: b.dataset.v }); },
+  home() { go('home'); }, stickers() { go('stickers'); }, set(b) { go('set', { lid: b.dataset.v }); },
   async refresh() { await loadStudent(U.token); draw(); },
   async flush() { const e = await flush(); if (e) throw e; },
   play(b) { if (b.dataset.v === 'zdania') { newSentence(); say(null); draw('zd'); } else play(b.dataset.v); },
