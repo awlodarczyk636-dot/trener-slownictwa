@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocabulary Tutor</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #5c687d;
+      --line: #dce2ec;
+      --accent: #1d4ed8;
+      --accent-ink: #ffffff;
+      --ok-bg: #ecfdf5;
+      --ok-ink: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-ink: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    main { max-width: 960px; margin: 20px auto; padding: 0 16px 48px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    button {
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    button.small { padding: 5px 10px; font-size: 0.85rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .banner { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.92rem; }
+    .banner.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .banner.ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tabs button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .word-chip { margin: 0 6px 6px 0; }
+    .word-chip.selected { outline: 2px solid var(--accent); }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; font-size: 0.9rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <span class="brand">Vocabulary Tutor</span>
+      <span id="sync-status" class="muted">Tryb lokalny</span>
+      <span class="muted">Kolejka: <strong id="queue-count">0</strong></span>
+    </div>
+    <div class="row">
+      <button type="button" class="small" id="btn-open-endpoint">Backend</button>
+      <button type="button" class="small" id="btn-open-teacher">Panel nauczyciela</button>
+      <button type="button" class="small" id="btn-logout" hidden>Wyloguj</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="storage-banner" class="banner warn" hidden></div>
+    <div id="global-notice" class="banner warn" hidden></div>
+
+    <section id="panel-endpoint" class="card" hidden>
+      <h3>Adres Google Apps Script (Web App)</h3>
+      <div class="row">
+        <input type="url" id="endpoint-url-input" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:260px;" />
+        <button type="button" class="primary" id="btn-save-endpoint">Zapisz</button>
+        <button type="button" id="btn-flush-queue">Wyślij kolejkę</button>
+        <button type="button" id="btn-close-endpoint">Zamknij</button>
+      </div>
+    </section>
+
+    <section id="view-login" class="card">
+      <h2>Wejście ucznia</h2>
+      <form id="student-login-form">
+        <div class="grid-2">
+          <div>
+            <label for="student-class-input">Kod klasy</label>
+            <input type="text" id="student-class-input" required autocomplete="off" />
+          </div>
+          <div>
+            <label for="student-nick-input">Nick</label>
+            <input type="text" id="student-nick-input" required autocomplete="off" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button type="submit" class="primary">Wejdź do klasy</button>
+        </div>
+        <p id="auth-error" class="banner warn" style="margin-top:10px;" hidden></p>
+      </form>
+    </section>
+
+    <section id="view-dashboard" hidden>
+      <div class="card">
+        <h2 id="student-greeting">Uczeń</h2>
+        <p id="student-stats-line" class="muted"></p>
+        <div class="tabs">
+          <button type="button" data-mode="sm2" class="active">Fiszki</button>
+          <button type="button" data-mode="gaps">Luki</button>
+          <button type="button" data-mode="ai">Zdania</button>
+          <button type="button" data-mode="inbox">Błędy (<span id="inbox-count">0</span>)</button>
+        </div>
+      </div>
+
+      <div id="mode-sm2" class="card">
+        <div id="sm2-card-area"></div>
+      </div>
+
+      <div id="mode-gaps" class="card" hidden>
+        <div id="gaps-area"></div>
+      </div>
+
+      <div id="mode-ai" class="card" hidden>
+        <h3>Napisz zdanie ze słówkiem</h3>
+        <select id="ai-word-select"></select>
+        <textarea id="ai-input" rows="3" style="margin-top:8px;" placeholder="Wpisz zdanie po angielsku..."></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button type="button" class="primary" id="btn-check-ai">Sprawdź</button>
+        </div>
+        <div id="ai-feedback" style="margin-top:10px;"></div>
+      </div>
+
+      <div id="mode-inbox" class="card" hidden>
+        <h3>Do poprawy</h3>
+        <div id="inbox-area"></div>
+      </div>
+    </section>
+
+    <section id="view-teacher" hidden>
+      <div id="teacher-login-box" class="card">
+        <h2>Logowanie nauczyciela</h2>
+        <form id="teacher-login-form">
+          <div class="grid-2">
+            <div>
+              <label for="teacher-id-input">ID nauczyciela</label>
+              <input type="text" id="teacher-id-input" required />
+            </div>
+            <div>
+              <label for="teacher-pin-input">PIN</label>
+              <input type="password" id="teacher-pin-input" required />
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button type="submit" class="primary">Zaloguj</button>
+            <button type="button" id="btn-back-to-student">Wróć</button>
+          </div>
+          <p id="teacher-error" class="banner warn" style="margin-top:10px;" hidden></p>
+        </form>
+      </div>
+
+      <div id="teacher-dashboard-box" class="card" hidden>
+        <h2 id="teacher-title">Panel nauczyciela</h2>
+        <p id="teacher-classes-summary" class="muted"></p>
+        <div class="row" style="margin-bottom:12px;">
+          <select id="teacher-class-select" style="max-width:240px;"></select>
+          <button type="button" id="btn-teacher-refresh">Odśwież</button>
+          <button type="button" id="btn-teacher-csv">Eksport CSV</button>
+          <button type="button" id="btn-teacher-logout">Wyloguj</button>
+        </div>
+        <form id="teacher-add-word-form" class="card">
+          <h3>Dodaj słówko</h3>
+          <div class="grid-2">
+            <input type="text" id="w-en" placeholder="EN" required />
+            <input type="text" id="w-pl" placeholder="PL" required />
+            <input type="text" id="w-pos" placeholder="Część mowy" />
+            <input type="text" id="w-col" placeholder="Kolokacja" />
+            <input type="text" id="w-reg" placeholder="Rejestr" />
+            <input type="text" id="w-pit" placeholder="Pułapka" />
+            <input type="text" id="w-ex" placeholder="Przykład" />
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button type="submit" class="primary">Dodaj</button>
+          </div>
+        </form>
+        <div id="teacher-words-list"></div>
+        <div id="teacher-progress-table"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEYS = {
+      STATE: 'vocab_trainer_state_v2',
+      SESSION: 'vocab_trainer_session_v2',
+      ENDPOINT: 'vocab_trainer_endpoint_v2',
+      QUEUE: 'vocab_trainer_sync_queue_v2'
+    };
+
+    const DEFAULT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzIssR5SPk5QmCD8g7nQIOhkNyFTBw186470gWzvPzRQwhoSyM3eaRp7t7beiVtR6vyHQ/exec';
+
+    const DEFAULT_WORDS = [
+      { word_id: 'w1', en: 'reluctant', pl: 'niechętny', pos: 'adj', collocation: 'reluctant to admit', register: 'neutral', pitfall: 'nie mylić z hesitant', example: 'She was reluctant to share her notes.' }
+    ];
+    const DEFAULT_GAP_SETS = [
+      {
+        set_id: 'set1',
+        words: ['reluctant', 'reliable', 'achieve', 'outcome', 'hesitate', 'accurate', 'mention'],
+        sentences: ['The final ___ is unknown.', 'Do not ___ to ask.', 'We need ___ data.', 'She worked to ___ a goal.', 'He did not ___ it.'],
+        answers: ['outcome', 'hesitate', 'accurate', 'achieve', 'mention'],
+        distractors: ['reluctant', 'reliable']
+      }
+    ];
+
+    const memoryStorage = new Map();
+    function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return memoryStorage.get(k) ?? null; } }
+    function safeSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { memoryStorage.set(k, v); return false; } }
+    function safeRemove(k) { try { window.localStorage.removeItem(k); } catch (e) {} memoryStorage.delete(k); }
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function normClass(r) { return String(r || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,20); }
+    function normNick(r) { return String(r || '').trim().replace(/\s+/g,'_').replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ_-]/g,'').slice(0,24); }
+
+    let endpointUrl = (safeGet(STORAGE_KEYS.ENDPOINT) || DEFAULT_ENDPOINT || '').trim();
+    let appState = (() => {
+      try {
+        const p = JSON.parse(safeGet(STORAGE_KEYS.STATE) || '{}');
+        return { classes: p.classes || {}, aiSessionUsed: p.aiSessionUsed || 0, aiSessionLimit: 25, aiCache: p.aiCache || {} };
+      } catch (e) {
+        return { classes: {}, aiSessionUsed: 0, aiSessionLimit: 25, aiCache: {} };
+      }
+    })();
+
+    let currentSession = null, currentView = 'login', currentMode = 'sm2', teacherAuth = null, selectedTeacherClass = '';
+    let gapChoices = [null,null,null,null,null], selectedGapWord = '';
+
+    function getQueue() { try { return JSON.parse(safeGet(STORAGE_KEYS.QUEUE) || '[]'); } catch (e) { return []; } }
+    function setQueue(q) { safeSet(STORAGE_KEYS.QUEUE, JSON.stringify(q.slice(-200))); updateSync(); }
+    function enqueue(payload) { const q = getQueue(); q.push(payload); setQueue(q); }
+    function updateSync() {
+      document.getElementById('queue-count').textContent = String(getQueue().length);
+      document.getElementById('sync-status').textContent = endpointUrl ? (getQueue().length ? `Bufor: ${getQueue().length}` : 'Połączono') : 'Tryb lokalny';
+    }
+    function persist() {
+      if (!safeSet(STORAGE_KEYS.STATE, JSON.stringify(appState))) {
+        const b = document.getElementById('storage-banner');
+        b.textContent = 'Tryb pamięci tymczasowej.';
+        b.hidden = false;
+      }
+    }
+    function ensureClass(code, name) {
+      return appState.classes[code] ||= { className: name || `Klasa ${code}`, words: [...DEFAULT_WORDS], gapSets: [...DEFAULT_GAP_SETS], students: {} };
+    }
+    function ensureStudent(code, nick) {
+      const c = ensureClass(code);
+      return c.students[nick] ||= { nick, visits: 0, exercisesDone: 0, correctCount: 0, gapScore: 0, aiCount: 0, aiScoreSum: 0, lastSentence: '', sm2: {}, errorInbox: [] };
+    }
+
+    async function sendPayload(payload) {
+      const r = await fetch(endpointUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json();
+      if (!d || !d.ok) throw new Error((d && d.error) || 'Błąd zapisu');
+      return d;
+    }
+
+    async function flushQueue() {
+      if (!endpointUrl) return;
+      const q = getQueue();
+      if (!q.length) return;
+      const remaining = [];
+      for (let i = 0; i < q.length; i += 1) {
+        try {
+          await sendPayload(q[i]);
+        } catch (e) {
+          remaining.push(...q.slice(i));
+          break;
+        }
+      }
+      setQueue(remaining);
+    }
+
+    async function syncProgress(st) {
+      persist();
+      if (!currentSession || !endpointUrl) return;
+      const payload = {
+        action: 'save_progress',
+        class_code: currentSession.classCode,
+        student_nick: currentSession.nick,
+        visits: st.visits,
+        exercises_done: st.exercisesDone,
+        correct_count: st.correctCount,
+        gap_score: st.gapScore,
+        ai_count: st.aiCount,
+        ai_score_sum: st.aiScoreSum,
+        last_sentence: st.lastSentence,
+        sm2: st.sm2,
+        error_inbox: st.errorInbox
+      };
+      try {
+        await sendPayload(payload);
+      } catch (e) {
+        enqueue(payload);
+      }
+      updateSync();
+    }
+
+    async function loginStudent(rawC, rawN) {
+      const err = document.getElementById('auth-error');
+      const notice = document.getElementById('global-notice');
+      const btn = document.querySelector('#student-login-form button[type="submit"]');
+      err.hidden = true;
+      notice.hidden = true;
+
+      const code = normClass(rawC);
+      const nick = normNick(rawN);
+      if (code.length < 2 || nick.length < 2) {
+        err.textContent = 'Podaj poprawny kod klasy i nick (min. 2 znaki).';
+        err.hidden = false;
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Łączenie...'; }
+
+      let serverNote = '';
+      try {
+        const cls = ensureClass(code);
+        if (endpointUrl) {
+          try {
+            const url = `${endpointUrl}?action=student_pack&class_code=${encodeURIComponent(code)}&nick=${encodeURIComponent(nick)}`;
+            const r = await fetch(url, { cache: 'no-store' });
+            const txt = await r.text();
+            const d = JSON.parse(txt);
+            if (d && d.ok) {
+              cls.className = d.className || cls.className;
+              if (Array.isArray(d.words) && d.words.length) cls.words = d.words;
+            } else {
+              serverNote = (d && d.error) ? d.error : 'Kod klasy niepotwierdzony w arkuszu';
+            }
+          } catch (e) {
+            serverNote = 'Brak połączenia z arkuszem (tryb lokalny)';
+          }
+        }
+
+        const st = ensureStudent(code, nick);
+        st.visits = (Number(st.visits) || 0) + 1;
+        currentSession = { classCode: code, nick };
+        currentView = 'dashboard';
+        safeSet(STORAGE_KEYS.SESSION, JSON.stringify(currentSession));
+        persist();
+        render();
+
+        if (serverNote) {
+          notice.textContent = `${serverNote} — otwarto widok ucznia lokalnie.`;
+          notice.hidden = false;
+        }
+        syncProgress(st);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Wejdź do klasy'; }
+      }
+    }
+
+    function renderSm2(cls, st) {
+      const w = cls.words[0];
+      const area = document.getElementById('sm2-card-area');
+      if (!w) { area.innerHTML = '<p class="muted">Brak słówek.</p>'; return; }
+      area.innerHTML = `<h3>${escapeHtml(w.en)}</h3><div class="muted">${escapeHtml(w.pl)} &middot; ${escapeHtml(w.collocation || '')}</div>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="primary" id="sm2-ok">Znam / Powtórzone</button>
+        </div>`;
+      document.getElementById('sm2-ok').onclick = () => {
+        st.exercisesDone += 1;
+        st.correctCount += 1;
+        syncProgress(st);
+        renderDashboard();
+      };
+    }
+
+    function renderGaps(cls, st) {
+      const set = cls.gapSets[0] || DEFAULT_GAP_SETS[0];
+      const area = document.getElementById('gaps-area');
+      area.innerHTML = `<div>${set.words.map(w => `<button type="button" class="word-chip ${selectedGapWord===w?'selected':''}" data-w="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('')}</div>
+        ${set.sentences.map((s, i) => `<p><strong>${i+1}.</strong> ${escapeHtml(s).replace('___', `<u>${escapeHtml(gapChoices[i] || '___')}</u>`)}</p>`).join('')}
+        <div class="row"><button type="button" class="primary" id="gaps-check">Sprawdź</button><button type="button" id="gaps-reset">Wyczyść</button></div>`;
+      area.querySelectorAll('.word-chip').forEach(b => b.onclick = () => {
+        const w = b.dataset.w;
+        const idx = gapChoices.findIndex(x => !x);
+        if (idx !== -1 && !gapChoices.includes(w)) gapChoices[idx] = w;
+        renderGaps(cls, st);
+      });
+      document.getElementById('gaps-check').onclick = () => {
+        let sc = 0;
+        set.answers.forEach((a, i) => { if ((gapChoices[i] || '').toLowerCase() === a.toLowerCase()) sc += 1; });
+        st.gapScore = Math.max(st.gapScore, sc);
+        st.exercisesDone += 1;
+        syncProgress(st);
+        alert(`Wynik: ${sc}/5. Dystraktory: ${set.distractors.join(', ')}`);
+      };
+      document.getElementById('gaps-reset').onclick = () => { gapChoices = [null,null,null,null,null]; renderGaps(cls, st); };
+    }
+
+    function renderInbox(st) {
+      const items = (st.errorInbox || []).filter(x => !x.fixed);
+      const area = document.getElementById('inbox-area');
+      area.innerHTML = items.length
+        ? items.map((it, i) => `<p>${escapeHtml(it.word)}: ${escapeHtml(it.text)} <button type="button" class="small" data-i="${i}">Poprawione</button></p>`).join('')
+        : '<p class="muted">Brak błędów do poprawy.</p>';
+      area.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+        items[Number(b.dataset.i)].fixed = true;
+        syncProgress(st);
+        renderDashboard();
+      });
+    }
+
+    function renderDashboard() {
+      const cls = ensureClass(currentSession.classCode);
+      const st = ensureStudent(currentSession.classCode, currentSession.nick);
+      document.getElementById('student-greeting').textContent = `Cześć, ${st.nick} (${cls.className})`;
+      document.getElementById('student-stats-line').textContent = `Wejścia: ${st.visits} · Ćwiczenia: ${st.exercisesDone} · Luki: ${st.gapScore}/5`;
+      document.getElementById('inbox-count').textContent = String((st.errorInbox || []).filter(x => !x.fixed).length);
+      document.getElementById('ai-word-select').innerHTML = cls.words.map(w => `<option value="${escapeHtml(w.en)}">${escapeHtml(w.en)} — ${escapeHtml(w.pl)}</option>`).join('');
+      document.getElementById('mode-sm2').hidden = currentMode !== 'sm2';
+      document.getElementById('mode-gaps').hidden = currentMode !== 'gaps';
+      document.getElementById('mode-ai').hidden = currentMode !== 'ai';
+      document.getElementById('mode-inbox').hidden = currentMode !== 'inbox';
+      renderSm2(cls, st);
+      renderGaps(cls, st);
+      renderInbox(st);
+    }
+
+    async function loginTeacher(id, pin) {
+      const err = document.getElementById('teacher-error');
+      err.hidden = true;
+      if (endpointUrl) {
+        const r = await fetch(`${endpointUrl}?action=teacher_dashboard&teacher_id=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
+        const d = await r.json();
+        if (!d || !d.ok) {
+          err.textContent = (d && d.error) || 'Błąd logowania.';
+          err.hidden = false;
+          return;
+        }
+        teacherAuth = { id, pin, label: d.teacherLabel };
+        (d.classes || []).forEach(c => {
+          const code = normClass(c.class_code);
+          const cls = ensureClass(code, c.class_name);
+          cls.words = (d.words || []).filter(w => normClass(w.class_code) === code);
+          cls.students = {};
+          (d.progress || []).filter(p => normClass(p.class_code) === code).forEach(p => {
+            cls.students[p.student_nick] = {
+              nick: p.student_nick,
+              visits: +p.visits||0,
+              exercisesDone: +p.exercises_done||0,
+              gapScore: +p.gap_score||0,
+              aiCount: +p.ai_count||0,
+              aiScoreSum: +p.ai_score_sum||0,
+              lastSentence: p.last_sentence||''
+            };
+          });
+        });
+        selectedTeacherClass = Object.keys(appState.classes)[0] || '';
+      } else {
+        teacherAuth = { id, pin, label: id };
+        selectedTeacherClass = Object.keys(appState.classes)[0] || '';
+      }
+      document.getElementById('teacher-login-box').hidden = true;
+      document.getElementById('teacher-dashboard-box').hidden = false;
+      renderTeacher();
+    }
+
+    function renderTeacher() {
+      const codes = Object.keys(appState.classes);
+      document.getElementById('teacher-title').textContent = `Panel: ${teacherAuth?.label || ''}`;
+      document.getElementById('teacher-classes-summary').textContent = `Klasy: ${codes.join(', ') || 'brak'}`;
+      const sel = document.getElementById('teacher-class-select');
+      sel.innerHTML = codes.map(c => `<option value="${escapeHtml(c)}" ${c===selectedTeacherClass?'selected':''}>${escapeHtml(c)}</option>`).join('');
+      const cls = appState.classes[selectedTeacherClass];
+      document.getElementById('teacher-words-list').innerHTML = cls
+        ? `<table><tr><th>EN</th><th>PL</th></tr>${cls.words.map(w=>`<tr><td>${escapeHtml(w.en)}</td><td>${escapeHtml(w.pl)}</td></tr>`).join('')}</table>`
+        : '';
+      const sts = cls ? Object.values(cls.students || {}) : [];
+      document.getElementById('teacher-progress-table').innerHTML =
+        `<table><tr><th>Nick</th><th>Wejścia</th><th>Ćwiczenia</th><th>Luki</th><th>Ostatnie zdanie</th></tr>${sts.map(s=>`<tr><td>${escapeHtml(s.nick)}</td><td>${s.visits}</td><td>${s.exercisesDone}</td><td>${s.gapScore}/5</td><td>${escapeHtml(s.lastSentence||'')}</td></tr>`).join('')}</table>`;
+    }
+
+    function render() {
+      document.getElementById('view-login').hidden = currentView !== 'login';
+      document.getElementById('view-dashboard').hidden = currentView !== 'dashboard';
+      document.getElementById('view-teacher').hidden = currentView !== 'teacher';
+      document.getElementById('btn-logout').hidden = !currentSession;
+      updateSync();
+      if (currentView === 'dashboard' && currentSession) renderDashboard();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('endpoint-url-input').value = endpointUrl;
+      document.getElementById('btn-open-endpoint').onclick = () => { const p = document.getElementById('panel-endpoint'); p.hidden = !p.hidden; };
+      document.getElementById('btn-close-endpoint').onclick = () => { document.getElementById('panel-endpoint').hidden = true; };
+      document.getElementById('btn-save-endpoint').onclick = () => {
+        endpointUrl = document.getElementById('endpoint-url-input').value.trim();
+        safeSet(STORAGE_KEYS.ENDPOINT, endpointUrl);
+        updateSync();
+      };
+      document.getElementById('btn-flush-queue').onclick = flushQueue;
+      document.getElementById('student-login-form').onsubmit = (e) => {
+        e.preventDefault();
+        loginStudent(document.getElementById('student-class-input').value, document.getElementById('student-nick-input').value);
+      };
+      document.getElementById('btn-logout').onclick = () => { currentSession = null; currentView = 'login'; safeRemove(STORAGE_KEYS.SESSION); render(); };
+      document.querySelectorAll('.tabs button[data-mode]').forEach(b => b.onclick = () => {
+        currentMode = b.dataset.mode;
+        document.querySelectorAll('.tabs button[data-mode]').forEach(x => x.classList.toggle('active', x===b));
+        renderDashboard();
+      });
+      document.getElementById('btn-check-ai').onclick = () => {
+        if (!currentSession) return;
+        const st = ensureStudent(currentSession.classCode, currentSession.nick);
+        const word = document.getElementById('ai-word-select').value;
+        const text = document.getElementById('ai-input').value.trim();
+        if (!text) return;
+        const ok = text.toLowerCase().includes(word.toLowerCase());
+        st.aiCount += 1;
+        st.aiScoreSum += ok ? 3 : 1;
+        st.exercisesDone += 1;
+        st.lastSentence = text;
+        if (!ok) st.errorInbox.unshift({ word, text, fixed: false });
+        syncProgress(st);
+        document.getElementById('ai-feedback').innerHTML = `<div class="banner ${ok?'ok':'warn'}">${ok?'OK — użyto słówka.':'Sprawdź, czy użyto wymaganego słówka.'}</div>`;
+        renderDashboard();
+      };
+      document.getElementById('btn-open-teacher').onclick = () => { currentView = 'teacher'; render(); };
+      document.getElementById('btn-back-to-student').onclick = () => { currentView = currentSession ? 'dashboard' : 'login'; render(); };
+      document.getElementById('teacher-login-form').onsubmit = (e) => {
+        e.preventDefault();
+        loginTeacher(document.getElementById('teacher-id-input').value.trim(), document.getElementById('teacher-pin-input').value.trim());
+      };
+      document.getElementById('teacher-class-select').onchange = (e) => { selectedTeacherClass = e.target.value; renderTeacher(); };
+      document.getElementById('btn-teacher-refresh').onclick = () => teacherAuth && loginTeacher(teacherAuth.id, teacherAuth.pin);
+      document.getElementById('btn-teacher-logout').onclick = () => {
+        teacherAuth = null;
+        document.getElementById('teacher-dashboard-box').hidden = true;
+        document.getElementById('teacher-login-box').hidden = false;
+        currentView = 'login';
+        render();
+      };
+      document.getElementById('btn-teacher-csv').onclick = () => {
+        const cls = appState.classes[selectedTeacherClass]; if (!cls) return;
+        const rows = [['nick','visits','exercises','gap_score','last_sentence'], ...Object.values(cls.students||{}).map(s=>[s.nick,s.visits,s.exercisesDone,s.gapScore,s.lastSentence])];
+        const blob = new Blob(['\uFEFF' + rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `postepy_${selectedTeacherClass}.csv`; a.click();
+      };
+      document.getElementById('teacher-add-word-form').onsubmit = async (e) => {
+        e.preventDefault();
+        if (!teacherAuth || !selectedTeacherClass) return;
+        const payload = {
+          action: 'add_word',
+          teacher_id: teacherAuth.id,
+          pin: teacherAuth.pin,
+          class_code: selectedTeacherClass,
+          en: document.getElementById('w-en').value.trim(),
+          pl: document.getElementById('w-pl').value.trim(),
+          pos: document.getElementById('w-pos').value.trim(),
+          collocation: document.getElementById('w-col').value.trim(),
+          register: document.getElementById('w-reg').value.trim(),
+          pitfall: document.getElementById('w-pit').value.trim(),
+          example: document.getElementById('w-ex').value.trim()
+        };
+        ensureClass(selectedTeacherClass).words.push({ ...payload, word_id: 'w_' + Date.now() });
+        persist();
+        e.target.reset();
+        renderTeacher();
+        if (endpointUrl) {
+          try {
+            await sendPayload(payload);
+          } catch (err) {
+            enqueue(payload);
+          }
+        }
+      };
+      render();
+    });
+  </script>
+</body>
+</html>
